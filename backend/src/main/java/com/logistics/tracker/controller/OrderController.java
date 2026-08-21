@@ -18,15 +18,14 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
-import java.time.LocalDateTime;
 import java.util.List;
-import java.util.UUID;
 import java.util.stream.Collectors;
 
 @RestController
@@ -107,8 +106,6 @@ public class OrderController {
 
         Order savedOrder = orderRepository.save(order);
 
-        // Initial tracking event
-        orderStateMachineService.getOrderTimeline(savedOrder.getId());
         auditLogService.logAction(
                 principal != null ? principal.getId() : 0L,
                 principal != null ? principal.getUser().getRole() : UserRole.CUSTOMER,
@@ -127,6 +124,8 @@ public class OrderController {
         Order order = orderRepository.findById(id)
                 .orElseThrow(() -> new IllegalArgumentException("Order not found: " + id));
 
+        verifyOrderAccess(order, principal);
+
         if (order.getStatus() != OrderStatus.CREATED) {
             throw new IllegalStateException("Order " + order.getTrackingNumber() + " is already confirmed or processed");
         }
@@ -142,14 +141,13 @@ public class OrderController {
         // Auto-assign candidate agent
         try {
             assignmentEngineService.autoAssignAgentToOrder(order);
-            // Transition status CONFIRMED -> ASSIGNED
             order = orderStateMachineService.transitionStatus(
                     order, OrderStatus.ASSIGNED,
                     principal != null ? principal.getId() : 0L,
                     UserRole.ADMIN, "Automatically assigned nearest candidate agent", null
             );
         } catch (Exception ex) {
-            // Agent assignment failed (e.g. no agent currently available); remains CONFIRMED
+            // Agent assignment deferred
         }
 
         return ResponseEntity.ok(mapToResponse(order));
@@ -157,9 +155,15 @@ public class OrderController {
 
     @GetMapping("/{id}")
     @Operation(summary = "Get detailed order information by ID")
-    public ResponseEntity<OrderResponse> getOrderById(@PathVariable Long id) {
+    public ResponseEntity<OrderResponse> getOrderById(
+            @PathVariable Long id,
+            @AuthenticationPrincipal CustomUserPrincipal principal
+    ) {
         Order order = orderRepository.findById(id)
                 .orElseThrow(() -> new IllegalArgumentException("Order not found: " + id));
+
+        verifyOrderAccess(order, principal);
+
         return ResponseEntity.ok(mapToResponse(order));
     }
 
@@ -201,19 +205,29 @@ public class OrderController {
         Order order = orderRepository.findById(id)
                 .orElseThrow(() -> new IllegalArgumentException("Order not found: " + id));
 
+        if (principal != null) {
+            UserRole role = principal.getUser().getRole();
+            if (role == UserRole.CUSTOMER) {
+                throw new AccessDeniedException("Customers are not authorized to alter delivery status directly");
+            }
+            if (role == UserRole.DELIVERY_AGENT) {
+                DeliveryAgent agent = deliveryAgentRepository.findByUserId(principal.getId()).orElse(null);
+                if (agent == null || order.getAssignedAgent() == null || !order.getAssignedAgent().getId().equals(agent.getId())) {
+                    throw new AccessDeniedException("Delivery agents can only update status for orders assigned to them");
+                }
+            }
+        }
+
         Long actorId = principal != null ? principal.getId() : 0L;
         UserRole actorRole = principal != null ? principal.getUser().getRole() : UserRole.DELIVERY_AGENT;
 
         if (request.getNewStatus() == OrderStatus.FAILED) {
-            // Process failed delivery with mandatory reason
             failedDeliveryService.recordDeliveryFailure(order, actorId, request.getReason());
         } else {
-            // Process status transition
             order = orderStateMachineService.transitionStatus(
                     order, request.getNewStatus(), actorId, actorRole, request.getReason(), request.getMetadata()
             );
 
-            // If DELIVERED, free up assigned agent's workload
             if (request.getNewStatus() == OrderStatus.DELIVERED && order.getAssignedAgent() != null) {
                 DeliveryAgent agent = order.getAssignedAgent();
                 agent.setCurrentWorkload(Math.max(0, agent.getCurrentWorkload() - 1));
@@ -277,6 +291,8 @@ public class OrderController {
         Order order = orderRepository.findById(id)
                 .orElseThrow(() -> new IllegalArgumentException("Order not found: " + id));
 
+        verifyOrderAccess(order, principal);
+
         failedDeliveryService.processRescheduleRequest(order, request);
 
         Order updatedOrder = orderRepository.findById(id).orElse(order);
@@ -293,7 +309,6 @@ public class OrderController {
     ) {
         List<Order> orders;
 
-        // Role-based security filter
         if (principal != null && principal.getUser().getRole() == UserRole.CUSTOMER) {
             Customer customer = customerRepository.findByUserId(principal.getId()).orElse(null);
             orders = customer != null ? orderRepository.findByCustomerIdOrderByCreatedAtDesc(customer.getId()) : List.of();
@@ -301,7 +316,6 @@ public class OrderController {
             DeliveryAgent agent = deliveryAgentRepository.findByUserId(principal.getId()).orElse(null);
             orders = agent != null ? orderRepository.findByAssignedAgentIdOrderByCreatedAtDesc(agent.getId()) : List.of();
         } else {
-            // Admin or all
             if (status != null) {
                 orders = orderRepository.findByStatusOrderByCreatedAtDesc(status);
             } else if (customerId != null) {
@@ -320,6 +334,24 @@ public class OrderController {
                 .collect(Collectors.toList());
 
         return ResponseEntity.ok(responseList);
+    }
+
+    private void verifyOrderAccess(Order order, CustomUserPrincipal principal) {
+        if (principal == null) return;
+        UserRole role = principal.getUser().getRole();
+        if (role == UserRole.ADMIN) return;
+
+        if (role == UserRole.CUSTOMER) {
+            Customer customer = customerRepository.findByUserId(principal.getId()).orElse(null);
+            if (customer == null || !order.getCustomer().getId().equals(customer.getId())) {
+                throw new AccessDeniedException("Access denied: Order does not belong to the current customer");
+            }
+        } else if (role == UserRole.DELIVERY_AGENT) {
+            DeliveryAgent agent = deliveryAgentRepository.findByUserId(principal.getId()).orElse(null);
+            if (agent == null || order.getAssignedAgent() == null || !order.getAssignedAgent().getId().equals(agent.getId())) {
+                throw new AccessDeniedException("Access denied: Order is not assigned to current delivery agent");
+            }
+        }
     }
 
     private OrderResponse mapToResponse(Order order) {

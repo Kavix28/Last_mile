@@ -3,20 +3,20 @@ package com.logistics.tracker.controller;
 import com.logistics.tracker.domain.entity.AgentLocation;
 import com.logistics.tracker.domain.entity.DeliveryAgent;
 import com.logistics.tracker.domain.entity.Order;
+import com.logistics.tracker.domain.enums.UserRole;
 import com.logistics.tracker.domain.repository.AgentLocationRepository;
 import com.logistics.tracker.domain.repository.DeliveryAgentRepository;
 import com.logistics.tracker.domain.repository.OrderRepository;
 import com.logistics.tracker.dto.agent.AgentAvailabilityRequest;
 import com.logistics.tracker.dto.agent.AgentLocationRequest;
 import com.logistics.tracker.dto.agent.AgentResponse;
-import com.logistics.tracker.dto.order.OrderResponse;
 import com.logistics.tracker.security.CustomUserPrincipal;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
@@ -38,10 +38,13 @@ public class AgentController {
     @Operation(summary = "Update agent availability status (AVAILABLE, UNAVAILABLE)")
     public ResponseEntity<AgentResponse> updateAvailability(
             @PathVariable Long id,
-            @Valid @RequestBody AgentAvailabilityRequest request
+            @Valid @RequestBody AgentAvailabilityRequest request,
+            @AuthenticationPrincipal CustomUserPrincipal principal
     ) {
         DeliveryAgent agent = agentRepository.findById(id)
                 .orElseThrow(() -> new IllegalArgumentException("Agent not found with ID: " + id));
+
+        verifyAgentAccess(agent, principal);
 
         agent.setStatus(request.getStatus());
         DeliveryAgent savedAgent = agentRepository.save(agent);
@@ -52,17 +55,19 @@ public class AgentController {
     @Operation(summary = "Post real-time agent GPS location coordinates")
     public ResponseEntity<AgentResponse> updateLocation(
             @PathVariable Long id,
-            @Valid @RequestBody AgentLocationRequest request
+            @Valid @RequestBody AgentLocationRequest request,
+            @AuthenticationPrincipal CustomUserPrincipal principal
     ) {
         DeliveryAgent agent = agentRepository.findById(id)
                 .orElseThrow(() -> new IllegalArgumentException("Agent not found with ID: " + id));
+
+        verifyAgentAccess(agent, principal);
 
         agent.setCurrentLatitude(request.getLatitude());
         agent.setCurrentLongitude(request.getLongitude());
         agent.setLastLocationUpdate(LocalDateTime.now());
         DeliveryAgent savedAgent = agentRepository.save(agent);
 
-        // Record Location Telemetry
         AgentLocation locationRecord = AgentLocation.builder()
                 .agentId(agent.getId())
                 .latitude(request.getLatitude())
@@ -89,17 +94,40 @@ public class AgentController {
 
     @GetMapping("/{id}")
     @Operation(summary = "Get delivery agent by ID")
-    public ResponseEntity<AgentResponse> getAgentById(@PathVariable Long id) {
+    public ResponseEntity<AgentResponse> getAgentById(
+            @PathVariable Long id,
+            @AuthenticationPrincipal CustomUserPrincipal principal
+    ) {
         DeliveryAgent agent = agentRepository.findById(id)
                 .orElseThrow(() -> new IllegalArgumentException("Agent not found with ID: " + id));
+
+        verifyAgentAccess(agent, principal);
+
         return ResponseEntity.ok(mapToResponse(agent));
     }
 
     @GetMapping("/{id}/deliveries")
     @Operation(summary = "Get list of assigned delivery orders for agent")
-    public ResponseEntity<List<Order>> getAgentDeliveries(@PathVariable Long id) {
+    public ResponseEntity<List<Order>> getAgentDeliveries(
+            @PathVariable Long id,
+            @AuthenticationPrincipal CustomUserPrincipal principal
+    ) {
+        DeliveryAgent agent = agentRepository.findById(id)
+                .orElseThrow(() -> new IllegalArgumentException("Agent not found with ID: " + id));
+
+        verifyAgentAccess(agent, principal);
+
         List<Order> orders = orderRepository.findByAssignedAgentIdOrderByCreatedAtDesc(id);
         return ResponseEntity.ok(orders);
+    }
+
+    private void verifyAgentAccess(DeliveryAgent agent, CustomUserPrincipal principal) {
+        if (principal == null) return;
+        if (principal.getUser().getRole() == UserRole.ADMIN) return;
+
+        if (!agent.getUser().getId().equals(principal.getId())) {
+            throw new AccessDeniedException("Access denied: You are not authorized to access or modify another delivery agent's data");
+        }
     }
 
     private AgentResponse mapToResponse(DeliveryAgent agent) {
