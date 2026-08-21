@@ -1,0 +1,17 @@
+# Java Maven artifacts
+backend/target/
+*.class
+
+# Node / React artifacts
+frontend/node_modules/
+frontend/dist/
+frontend/build/
+.npm
+*.log
+
+# IDE & OS files
+.idea/
+*.iml
+.vscode/
+.DS_Store
+Thumbs.db
