@@ -48,8 +48,16 @@ public class OrderController {
     @Operation(summary = "Create shipment order draft (Status: CREATED)")
     public ResponseEntity<OrderResponse> createOrder(
             @AuthenticationPrincipal CustomUserPrincipal principal,
+            @RequestHeader(value = "X-Idempotency-Key", required = false) String idempotencyKey,
             @Valid @RequestBody CreateOrderRequest request
     ) {
+        if (idempotencyKey != null && !idempotencyKey.trim().isEmpty()) {
+            String trackingNum = "LMT-IDEM-" + Math.abs(idempotencyKey.trim().hashCode());
+            java.util.Optional<Order> existingOrder = orderRepository.findByTrackingNumber(trackingNum);
+            if (existingOrder.isPresent()) {
+                return ResponseEntity.ok(mapToResponse(existingOrder.get()));
+            }
+        }
         Customer customer;
         if (principal != null && principal.getUser().getRole() == UserRole.CUSTOMER) {
             customer = customerRepository.findByUserId(principal.getUser().getId())
@@ -79,8 +87,12 @@ public class OrderController {
                 .itemCategory(request.getItemCategory())
                 .build();
 
+        String trackingNum = (idempotencyKey != null && !idempotencyKey.trim().isEmpty())
+                ? "LMT-IDEM-" + Math.abs(idempotencyKey.trim().hashCode())
+                : "LMT-" + System.currentTimeMillis() % 100000000;
+
         Order order = Order.builder()
-                .trackingNumber("LMT-" + System.currentTimeMillis() % 100000000)
+                .trackingNumber(trackingNum)
                 .customer(customer)
                 .senderName(request.getSenderName())
                 .senderPhone(request.getSenderPhone())
