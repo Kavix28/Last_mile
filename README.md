@@ -111,19 +111,24 @@ Pre-seeded out-of-the-box for instant 1-click evaluation:
 
 ```env
 # Database Configuration
+POSTGRES_DB=lastmiledb
+POSTGRES_USER=postgres
+POSTGRES_PASSWORD=CHANGE_ME
+
 SPRING_DATASOURCE_URL=jdbc:postgresql://localhost:5432/lastmiledb
 SPRING_DATASOURCE_DRIVER=org.postgresql.Driver
 SPRING_DATASOURCE_USERNAME=postgres
-SPRING_DATASOURCE_PASSWORD=postgrespassword
+SPRING_DATASOURCE_PASSWORD=CHANGE_ME
 SPRING_JPA_DIALECT=org.hibernate.dialect.PostgreSQLDialect
 
 # JWT Security
-JWT_SECRET=404E635266556A586E3272357538782F413F4428472B4B6250645367566B5970
+JWT_SECRET=CHANGE_ME
 JWT_EXPIRATION_MS=86400000
 
 # Frontend API URL
 VITE_API_BASE_URL=http://localhost:8080/api/v1
 ```
+*Note: All secret values must be supplied through system environment variables or a local `.env` file. `.env` is ignored by Git and must never be committed.*
 
 ---
 

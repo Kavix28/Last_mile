@@ -15,9 +15,14 @@ import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.io.File;
 import java.math.BigDecimal;
+import java.nio.file.Files;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -27,13 +32,103 @@ class PostgresIntegrationTest {
 
     @DynamicPropertySource
     static void configurePostgresProperties(DynamicPropertyRegistry registry) {
-        registry.add("spring.datasource.url", () -> "jdbc:postgresql://localhost:5433/lastmiledb");
-        registry.add("spring.datasource.username", () -> "postgres");
-        registry.add("spring.datasource.password", () -> "postgrespassword");
+        Map<String, String> fileEnv = loadDotEnvFile();
+
+        String url = getEnvOrDotEnv("TEST_DB_URL", fileEnv);
+        if (url == null || url.trim().isEmpty()) {
+            String host = getEnvOrDotEnv("POSTGRES_HOST", fileEnv, "localhost");
+            String port = getEnvOrDotEnv("POSTGRES_PORT", fileEnv, "5433");
+            String db = getEnvOrDotEnv("POSTGRES_DB", fileEnv, "lastmiledb");
+            url = "jdbc:postgresql://" + host + ":" + port + "/" + db;
+        }
+
+        String username = getEnvOrDotEnv("TEST_DB_USERNAME", fileEnv,
+                getEnvOrDotEnv("POSTGRES_USER", fileEnv, "postgres"));
+
+        String password = getEnvOrDotEnv("TEST_DB_PASSWORD", fileEnv);
+        if (password == null || password.trim().isEmpty()) {
+            password = getEnvOrDotEnv("POSTGRES_PASSWORD", fileEnv);
+        }
+        if (password == null || password.trim().isEmpty()) {
+            password = getEnvOrDotEnv("SPRING_DATASOURCE_PASSWORD", fileEnv);
+        }
+
+        if (password == null || password.trim().isEmpty()) {
+            throw new IllegalStateException("PostgreSQL integration test requires database credentials. " +
+                    "Please set TEST_DB_PASSWORD, POSTGRES_PASSWORD, or SPRING_DATASOURCE_PASSWORD in the environment or in the local .env file.");
+        }
+
+        String jwtSecret = getEnvOrDotEnv("JWT_SECRET", fileEnv);
+        if (jwtSecret == null || jwtSecret.trim().isEmpty()) {
+            jwtSecret = "test_jwt_secret_key_for_unit_tests_only_32_bytes_min_length_1234567890";
+        }
+
+        final String finalUrl = url;
+        final String finalUsername = username;
+        final String finalPassword = password;
+        final String finalJwtSecret = jwtSecret;
+
+        registry.add("spring.datasource.url", () -> finalUrl);
+        registry.add("spring.datasource.username", () -> finalUsername);
+        registry.add("spring.datasource.password", () -> finalPassword);
         registry.add("spring.datasource.driver-class-name", () -> "org.postgresql.Driver");
         registry.add("spring.jpa.database-platform", () -> "org.hibernate.dialect.PostgreSQLDialect");
         registry.add("spring.jpa.hibernate.ddl-auto", () -> "validate");
         registry.add("spring.flyway.enabled", () -> "true");
+        registry.add("app.jwt.secret", () -> finalJwtSecret);
+    }
+
+    private static String getEnvOrDotEnv(String key, Map<String, String> fileEnv) {
+        return getEnvOrDotEnv(key, fileEnv, null);
+    }
+
+    private static String getEnvOrDotEnv(String key, Map<String, String> fileEnv, String defaultValue) {
+        String val = System.getenv(key);
+        if (val != null && !val.trim().isEmpty()) {
+            return val.trim();
+        }
+        if (fileEnv != null && fileEnv.containsKey(key)) {
+            val = fileEnv.get(key);
+            if (val != null && !val.trim().isEmpty()) {
+                return val.trim();
+            }
+        }
+        return defaultValue;
+    }
+
+    private static Map<String, String> loadDotEnvFile() {
+        Map<String, String> envMap = new HashMap<>();
+        String[] candidatePaths = {
+                ".env",
+                "../.env",
+                "../../.env"
+        };
+        for (String p : candidatePaths) {
+            File f = new File(p);
+            if (f.exists() && f.isFile()) {
+                try {
+                    List<String> lines = Files.readAllLines(f.toPath());
+                    for (String line : lines) {
+                        String trimmed = line.trim();
+                        if (trimmed.isEmpty() || trimmed.startsWith("#")) {
+                            continue;
+                        }
+                        int eqIdx = trimmed.indexOf('=');
+                        if (eqIdx > 0) {
+                            String key = trimmed.substring(0, eqIdx).trim();
+                            String val = trimmed.substring(eqIdx + 1).trim();
+                            if ((val.startsWith("\"") && val.endsWith("\"")) || (val.startsWith("'") && val.endsWith("'"))) {
+                                val = val.substring(1, val.length() - 1);
+                            }
+                            envMap.put(key, val);
+                        }
+                    }
+                    break;
+                } catch (Exception ignored) {
+                }
+            }
+        }
+        return envMap;
     }
 
     @Autowired

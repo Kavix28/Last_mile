@@ -74,6 +74,7 @@ public class SecurityConfig {
                                 "/api/v1/auth/**",
                                 "/api/v1/pricing/quotes",
                                 "/api/v1/orders/{id}/timeline",
+                                "/api/v1/orders/tracking/**",
                                 "/h2-console/**",
                                 "/swagger-ui/**",
                                 "/swagger-ui.html",
