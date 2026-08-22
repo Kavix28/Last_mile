@@ -1,10 +1,10 @@
 # Multi-Stage Dockerfile for Last-Mile Logistics Platform Backend
-FROM eclipse-temurin:21-jdk-alpine AS builder
+FROM maven:3.9.11-eclipse-temurin-21-alpine AS builder
 WORKDIR /app
 COPY backend/pom.xml backend/pom.xml
 COPY backend/src backend/src
 WORKDIR /app/backend
-RUN ./mvnw clean package -DskipTests || mvn clean package -DskipTests
+RUN mvn clean package -DskipTests
 
 FROM eclipse-temurin:21-jre-alpine
 WORKDIR /app
