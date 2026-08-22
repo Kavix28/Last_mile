@@ -1,0 +1,32 @@
+services:
+  - type: web
+    name: last-mile-tracker-backend
+    env: docker
+    dockerfilePath: Dockerfile
+    context: .
+    healthCheckPath: /actuator/health
+    envVars:
+      - key: SPRING_PROFILES_ACTIVE
+        value: prod
+      - key: SPRING_DATASOURCE_URL
+        fromDatabase:
+          name: last-mile-postgres
+          property: connectionString
+      - key: SPRING_DATASOURCE_USERNAME
+        fromDatabase:
+          name: last-mile-postgres
+          property: user
+      - key: SPRING_DATASOURCE_PASSWORD
+        fromDatabase:
+          name: last-mile-postgres
+          property: password
+      - key: JWT_SECRET
+        generateValue: true
+      - key: CORS_ALLOWED_ORIGINS
+        sync: false
+
+databases:
+  - name: last-mile-postgres
+    databaseName: lastmiledb
+    user: postgres
+    plan: free
