@@ -5,6 +5,7 @@ import { StatusBadge } from '../components/StatusBadge';
 import { TimelineView } from '../components/TimelineView';
 import { RescheduleModal } from '../components/RescheduleModal';
 import { LiveQuoteWidget } from '../components/LiveQuoteWidget';
+import { Currency } from '../components/Currency';
 import { Package, Truck, PlusCircle, Calendar, RefreshCw, AlertCircle, CheckCircle2, Clock } from 'lucide-react';
 
 interface CustomerPortalProps {
@@ -313,7 +314,7 @@ export const CustomerPortal: React.FC<CustomerPortalProps> = ({ activeTab }) => 
 
                 {isCod && (
                   <div className="flex items-center gap-2">
-                    <span className="text-xs text-slate-400">COD Amount ($):</span>
+                    <span className="text-xs text-slate-400">COD Amount (₹):</span>
                     <input
                       type="number"
                       min="1"
@@ -387,7 +388,7 @@ export const CustomerPortal: React.FC<CustomerPortalProps> = ({ activeTab }) => 
                       <td className="py-3.5 px-4 font-mono text-[11px] text-slate-300">
                         {o.pickupZoneCode} → {o.dropZoneCode}
                       </td>
-                      <td className="py-3.5 px-4 font-mono font-bold text-emerald-400">${o.totalCharge?.toFixed(2)}</td>
+                      <td className="py-3.5 px-4 font-mono font-bold text-emerald-400"><Currency amount={o.totalCharge} /></td>
                       <td className="py-3.5 px-4">
                         <StatusBadge status={o.status} />
                       </td>

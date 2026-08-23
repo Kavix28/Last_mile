@@ -6,8 +6,10 @@ import { zoneClient, ZoneResponse, CreateZoneRequest, CreateZoneAreaRequest } fr
 import { rateCardClient, RateCardResponse, CreateRateCardRequest } from '../api/rateCardClient';
 import { StatusBadge } from '../components/StatusBadge';
 import { TimelineView } from '../components/TimelineView';
+import { Currency } from '../components/Currency';
+import { formatINR } from '../utils/currency';
 import {
-  BarChart3, Users, Truck, DollarSign, CheckCircle, AlertTriangle, Layers, Tag, MapPin,
+  BarChart3, Users, Truck, IndianRupee, CheckCircle, AlertTriangle, Layers, Tag, MapPin,
   RefreshCw, UserPlus, Sliders, ShieldCheck, Plus, Search, Filter
 } from 'lucide-react';
 
@@ -186,10 +188,10 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ activeTab }) => {
               <div className="bg-slate-900 border border-slate-800 p-5 rounded-2xl shadow-xl">
                 <div className="flex items-center justify-between text-slate-400 text-xs font-semibold mb-2">
                   <span>Total Platform Revenue</span>
-                  <DollarSign className="w-4 h-4 text-emerald-400" />
+                  <IndianRupee className="w-4 h-4 text-emerald-400" />
                 </div>
                 <div className="text-2xl font-extrabold text-emerald-400 font-mono">
-                  ${analytics.totalRevenue?.toFixed(2)}
+                  <Currency amount={analytics.totalRevenue} />
                 </div>
                 <div className="text-[11px] text-slate-400 mt-1">Financial Snapshots Locked</div>
               </div>
@@ -293,7 +295,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ activeTab }) => {
                     <td className="py-3.5 px-4 font-mono text-[11px] text-slate-300">
                       {o.pickupZoneCode} → {o.dropZoneCode}
                     </td>
-                    <td className="py-3.5 px-4 font-mono font-bold text-emerald-400">${o.totalCharge?.toFixed(2)}</td>
+                    <td className="py-3.5 px-4 font-mono font-bold text-emerald-400"><Currency amount={o.totalCharge} /></td>
                     <td className="py-3.5 px-4">
                       <StatusBadge status={o.status} />
                     </td>
@@ -407,14 +409,14 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ activeTab }) => {
                     </div>
                     <div className="text-right font-mono text-xs">
                       <span className="text-slate-400">Base: </span>
-                      <span className="text-emerald-400 font-bold">${rc.baseRate.toFixed(2)}</span>
+                      <span className="text-emerald-400 font-bold"><Currency amount={rc.baseRate} /></span>
                     </div>
                   </div>
 
                   <div className="flex items-center gap-4 text-xs font-mono text-slate-400">
                     <span>Type: <strong className="text-sky-300">{rc.customerType}</strong></span>
                     <span>Movement: <strong className="text-purple-300">{rc.movementType}</strong></span>
-                    <span>COD Fee: <strong className="text-amber-400">{rc.codSurchargePercentage}% (Min ${rc.codMinSurcharge})</strong></span>
+                    <span>COD Fee: <strong className="text-amber-400">{rc.codSurchargePercentage}% (Min {formatINR(rc.codMinSurcharge)})</strong></span>
                   </div>
 
                   <div className="text-xs text-slate-400 font-mono pt-1">
@@ -423,7 +425,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ activeTab }) => {
                       {rc.slabs?.map((s) => (
                         <div key={s.id} className="bg-slate-900 px-3 py-1.5 rounded-lg border border-slate-800 flex justify-between text-[11px]">
                           <span>{s.minWeightKg}kg - {s.maxWeightKg}kg</span>
-                          <span className="text-emerald-400 font-bold">${s.ratePerKg}/kg + ${s.flatExtraFee} flat</span>
+                          <span className="text-emerald-400 font-bold">{formatINR(s.ratePerKg)}/kg + {formatINR(s.flatExtraFee)} flat</span>
                         </div>
                       ))}
                     </div>
@@ -678,7 +680,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ activeTab }) => {
               </div>
             </div>
             <div>
-              <label className="block text-xs font-semibold text-slate-300 mb-1">Base Rate ($)</label>
+              <label className="block text-xs font-semibold text-slate-300 mb-1">Base Rate (₹)</label>
               <input
                 type="number"
                 step="0.5"

@@ -3,6 +3,7 @@ import { useAuth } from '../context/AuthContext';
 import { agentClient, AgentResponse } from '../api/agentClient';
 import { orderClient, OrderResponse, OrderStatus } from '../api/orderClient';
 import { StatusBadge } from '../components/StatusBadge';
+import { Currency } from '../components/Currency';
 import { Truck, Navigation, CheckCircle2, XCircle, PackageCheck, AlertTriangle, RefreshCw } from 'lucide-react';
 
 export const AgentPortal: React.FC = () => {
@@ -187,7 +188,9 @@ export const AgentPortal: React.FC = () => {
                   <span className="text-slate-400">Weight & Specs:</span>
                   <span className="font-mono text-slate-200">{o.chargeableWeightKg} kg ({o.lengthCm}x{o.widthCm}x{o.heightCm} cm)</span>
                   {o.isCod && (
-                    <span className="font-mono text-amber-400 font-bold">COD: ${o.codAmount}</span>
+                    <span className="font-mono text-amber-400 font-bold flex items-center gap-1">
+                      COD: <Currency amount={o.codAmount} />
+                    </span>
                   )}
                 </div>
 

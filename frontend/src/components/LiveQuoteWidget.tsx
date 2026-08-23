@@ -1,6 +1,8 @@
 import React from 'react';
 import { QuoteResponse } from '../api/pricingClient';
-import { Calculator, Tag, Scale, ArrowRight, ShieldCheck } from 'lucide-react';
+import { Calculator, Tag, Scale, ArrowRight, ShieldCheck, IndianRupee } from 'lucide-react';
+import { Currency } from './Currency';
+import { formatINR } from '../utils/currency';
 
 interface LiveQuoteWidgetProps {
   quote: QuoteResponse | null;
@@ -10,7 +12,7 @@ interface LiveQuoteWidgetProps {
 export const LiveQuoteWidget: React.FC<LiveQuoteWidgetProps> = ({ quote, isLoading }) => {
   if (isLoading) {
     return (
-      <div className="bg-slate-950/80 p-6 rounded-2xl border border-slate-800 animate-pulse text-center">
+      <div className="bg-slate-900/90 p-6 rounded-2xl border border-slate-800 animate-pulse text-center">
         <Calculator className="w-8 h-8 text-sky-400 mx-auto mb-2 animate-bounce" />
         <p className="text-xs text-slate-400 font-medium">Calculating live quote & volumetric weight...</p>
       </div>
@@ -19,7 +21,7 @@ export const LiveQuoteWidget: React.FC<LiveQuoteWidgetProps> = ({ quote, isLoadi
 
   if (!quote) {
     return (
-      <div className="bg-slate-950/40 p-6 rounded-2xl border border-slate-800/80 text-center">
+      <div className="bg-slate-900/50 p-6 rounded-2xl border border-slate-800 text-center">
         <Calculator className="w-8 h-8 text-slate-600 mx-auto mb-2" />
         <p className="text-xs text-slate-400">Enter package dimensions and pincodes to calculate instant rate quote.</p>
       </div>
@@ -27,7 +29,7 @@ export const LiveQuoteWidget: React.FC<LiveQuoteWidgetProps> = ({ quote, isLoadi
   }
 
   return (
-    <div className="bg-gradient-to-b from-slate-900 to-slate-950 p-6 rounded-2xl border border-sky-900/40 shadow-xl relative overflow-hidden">
+    <div className="bg-gradient-to-b from-slate-900 to-slate-950 p-6 rounded-2xl border border-sky-800/40 shadow-xl relative overflow-hidden">
       <div className="absolute top-0 right-0 p-4 opacity-10 pointer-events-none">
         <Calculator className="w-32 h-32 text-sky-400" />
       </div>
@@ -74,19 +76,21 @@ export const LiveQuoteWidget: React.FC<LiveQuoteWidgetProps> = ({ quote, isLoadi
       <div className="space-y-2 text-xs border-t border-slate-800/80 pt-3">
         <div className="flex justify-between text-slate-400">
           <span>Base Rate ({quote.rateCard})</span>
-          <span className="font-mono text-slate-200">${quote.baseCharge.toFixed(2)}</span>
+          <span className="font-mono text-slate-200"><Currency amount={quote.baseCharge} /></span>
         </div>
 
         {quote.codSurcharge > 0 && (
           <div className="flex justify-between text-slate-400">
             <span>COD Collection Surcharge</span>
-            <span className="font-mono text-amber-400">+${quote.codSurcharge.toFixed(2)}</span>
+            <span className="font-mono text-amber-400">+<Currency amount={quote.codSurcharge} /></span>
           </div>
         )}
 
         <div className="flex justify-between items-center text-sm font-extrabold text-slate-100 pt-2 border-t border-slate-800">
           <span>Total Charge</span>
-          <span className="text-lg text-emerald-400 font-mono">${quote.totalCharge.toFixed(2)} {quote.currency}</span>
+          <span className="text-lg text-emerald-400 font-mono">
+            <Currency amount={quote.totalCharge} />
+          </span>
         </div>
       </div>
     </div>
