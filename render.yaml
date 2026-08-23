@@ -1,6 +1,6 @@
 services:
   - type: web
-    name: last-mile-tracker-backend
+    name: lastmile-backend
     env: docker
     dockerfilePath: Dockerfile
     context: .

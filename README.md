@@ -15,6 +15,7 @@ Built with a **Spring Boot 3 REST Backend**, **Spring Security JWT RBAC**, **Rel
 ## 1. Project Overview
 
 LastMile OS resolves complex last-mile delivery operations including:
+
 - **Dynamic Pricing Engine**: Calculates volumetric vs actual weight, chargeable weight, zone movement type (`INTRA_ZONE` vs `INTER_ZONE`), B2B/B2C rate card slabs, and Cash-On-Delivery (COD) surcharges.
 - **Financial Immutability**: Order confirmation creates a permanent, immutable `PricingSnapshot` preventing historical order price drift when rate cards are modified later.
 - **Zone Engine (`ZoneResolver`)**: Abstraction layer resolving pincodes to logistics zones without hardcoded city names.
@@ -31,7 +32,7 @@ LastMile OS resolves complex last-mile delivery operations including:
 ```mermaid
 graph TD
     Client[React 18 + TS Frontend] -->|REST / JSON + JWT| API[Spring Boot 3.4 REST APIs /api/v1/*]
-    
+
     subgraph Backend Core Services
         API --> Security[Spring Security + JWT Engine]
         API --> Pricing[PricingEngineService]
@@ -98,12 +99,12 @@ graph TD
 
 Pre-seeded out-of-the-box for instant 1-click evaluation:
 
-| Role | Email | Password | Details |
-| :--- | :--- | :--- | :--- |
-| **ADMIN** | `admin@logistics.com` | `AdminPass123!` | System Administrator (Full Console Access) |
-| **CUSTOMER** | `customer@logistics.com` | `CustomerPass123!` | Alice Customer (B2C Shipper, Pincode 110001) |
-| **DELIVERY AGENT** | `agent1@logistics.com` | `AgentPass123!` | Bob Speedster (Scooter, Zone North, GPS 28.6304, 77.2177) |
-| **DELIVERY AGENT** | `agent2@logistics.com` | `AgentPass123!` | Charlie Runner (Van, Zone South, GPS 28.5494, 77.2001) |
+| Role               | Email                    | Password           | Details                                                   |
+| :----------------- | :----------------------- | :----------------- | :-------------------------------------------------------- |
+| **ADMIN**          | `admin@logistics.com`    | `AdminPass123!`    | System Administrator (Full Console Access)                |
+| **CUSTOMER**       | `customer@logistics.com` | `CustomerPass123!` | Alice Customer (B2C Shipper, Pincode 110001)              |
+| **DELIVERY AGENT** | `agent1@logistics.com`   | `AgentPass123!`    | Bob Speedster (Scooter, Zone North, GPS 28.6304, 77.2177) |
+| **DELIVERY AGENT** | `agent2@logistics.com`   | `AgentPass123!`    | Charlie Runner (Van, Zone South, GPS 28.5494, 77.2001)    |
 
 ---
 
@@ -111,16 +112,15 @@ Pre-seeded out-of-the-box for instant 1-click evaluation:
 
 ```env
 # Database Configuration
-POSTGRES_DB=lastmiledb
-POSTGRES_USER=postgres
-SPRING_DATASOURCE_PASSWORD=CHANGE_ME
-SPRING_DATASOURCE_URL=jdbc:postgresql://postgres:5432/lastmiledb
-SPRING_DATASOURCE_DRIVER=org.postgresql.Driver
+SPRING_DATASOURCE_HOST=localhost
+SPRING_DATASOURCE_PORT=5433
+SPRING_DATASOURCE_DATABASE=lastmiledb
 SPRING_DATASOURCE_USERNAME=postgres
+SPRING_DATASOURCE_PASSWORD=postgres
+SPRING_DATASOURCE_DRIVER=org.postgresql.Driver
 
 # JWT Security
 JWT_SECRET=CHANGE_ME
-JWT_EXPIRATION_MS=86400000
 
 # Frontend & CORS
 CORS_ALLOWED_ORIGINS=http://localhost:5173
@@ -132,21 +132,25 @@ VITE_API_BASE_URL=http://localhost:8080/api/v1
 ## 7. Running Locally
 
 ### Backend (Spring Boot)
+
 ```bash
 cd backend
 mvn spring-boot:run
 ```
-*API Base URL*: `http://localhost:8080/api/v1`  
-*Swagger UI Docs*: `http://localhost:8080/swagger-ui.html`  
-*H2 Console*: `http://localhost:8080/h2-console` (JDBC URL: `jdbc:h2:mem:lastmiledb`)
+
+_API Base URL_: `http://localhost:8080/api/v1`
+_Swagger UI Docs_: `http://localhost:8080/swagger-ui.html`
+_H2 Console_: `http://localhost:8080/h2-console` (JDBC URL: `jdbc:h2:mem:lastmiledb`)
 
 ### Frontend (React + Vite)
+
 ```bash
 cd frontend
 npm install
 npm run dev
 ```
-*Application UI*: `http://localhost:3000`
+
+_Application UI_: `http://localhost:3000`
 
 ---
 
@@ -158,6 +162,7 @@ mvn clean test
 ```
 
 Executes:
+
 - `PricingEngineTest`: Volumetric formula `(L x W x H)/5000`, `MAX(actual, volumetric)`, B2C vs B2B rate cards, COD surcharges.
 - `ZoneResolverTest`: Pincode to zone resolution & `INTRA_ZONE` / `INTER_ZONE` detection.
 - `AssignmentEngineTest`: Candidate agent filtering, Haversine distance, workload ranking.
@@ -169,19 +174,23 @@ Executes:
 ## 9. Key Algorithms & Workflows
 
 ### Pricing Algorithm
+
 $$\text{volumetricWeight} = \frac{\text{length}_{\text{cm}} \times \text{width}_{\text{cm}} \times \text{height}_{\text{cm}}}{5000}$$
 $$\text{chargeableWeight} = \max(\text{actualWeight}, \text{volumetricWeight})$$
 $$\text{baseCharge} = \text{baseRate} + (\text{chargeableWeight} \times \text{ratePerKg}) + \text{flatExtraFee}$$
 $$\text{codSurcharge} = \max\left(\text{codMinSurcharge}, \frac{\text{codAmount} \times \text{codSurchargePercentage}}{100}\right) \quad (\text{if COD})$$
 
 ### Zone Detection Algorithm (`ZoneResolver`)
+
 Lookup pickup pincode $\rightarrow$ `pickupZoneCode`. Lookup drop pincode $\rightarrow$ `dropZoneCode`.
 If `pickupZoneCode == dropZoneCode` $\rightarrow$ `INTRA_ZONE`, else $\rightarrow$ `INTER_ZONE`.
 
 ### Auto-Assignment Algorithm (`AssignmentEngine`)
+
 Calculates candidate suitability penalty score using Haversine GPS formula:
 $$\text{Penalty} = (50 \text{ if } \text{homeZone} \neq \text{pickupZone} \text{ else } 0) + (\text{distance}_{\text{km}} \times 10) + (\text{currentWorkload} \times 15)$$
 Selects candidate agent with minimum penalty score and updates workload atomically.
 
 ### Failed Delivery Workflow
+
 Selecting `FAILED` requires a mandatory reason, records a `DeliveryAttempt`, updates attempt counter, sends customer notification, transitions status to `FAILED`, allows customer rescheduling (`requestedDate`, `requestedTimeWindow`, `customerNote`), transitions to `RESCHEDULED`, and re-triggers `AssignmentEngine` for agent reassignment while preserving attempt history.
