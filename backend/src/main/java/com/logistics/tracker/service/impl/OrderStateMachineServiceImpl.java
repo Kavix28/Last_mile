@@ -34,39 +34,38 @@ public class OrderStateMachineServiceImpl implements OrderStateMachineService {
         VALID_TRANSITIONS.put(OrderStatus.OUT_FOR_DELIVERY, Set.of(OrderStatus.DELIVERED, OrderStatus.FAILED));
         VALID_TRANSITIONS.put(OrderStatus.FAILED, Set.of(OrderStatus.RESCHEDULED));
         VALID_TRANSITIONS.put(OrderStatus.RESCHEDULED, Set.of(OrderStatus.ASSIGNED, OrderStatus.CONFIRMED));
-        VALID_TRANSITIONS.put(OrderStatus.DELIVERED, Collections.emptySet()); // Terminal state
+        VALID_TRANSITIONS.put(OrderStatus.DELIVERED, Collections.emptySet());
     }
 
     @Override
     public boolean isValidTransition(OrderStatus currentStatus, OrderStatus newStatus) {
-        if (currentStatus == null || newStatus == null) return false;
-        if (currentStatus == newStatus) return false; // Repeated transition not allowed
+        if (currentStatus == null || newStatus == null)
+            return false;
+        if (currentStatus == newStatus)
+            return false;
         Set<OrderStatus> allowedNextStates = VALID_TRANSITIONS.getOrDefault(currentStatus, Collections.emptySet());
         return allowedNextStates.contains(newStatus);
     }
 
     @Override
-    public Order transitionStatus(Order order, OrderStatus newStatus, Long actorId, UserRole actorRole, String reason, String metadata) {
+    public Order transitionStatus(Order order, OrderStatus newStatus, Long actorId, UserRole actorRole, String reason,
+            String metadata) {
         OrderStatus previousStatus = order.getStatus();
 
         if (!isValidTransition(previousStatus, newStatus)) {
             throw new IllegalArgumentException(String.format(
                     "Invalid order status transition from %s to %s for order %s",
-                    previousStatus, newStatus, order.getTrackingNumber()
-            ));
+                    previousStatus, newStatus, order.getTrackingNumber()));
         }
 
-        // Perform status transition
         order.setStatus(newStatus);
 
-        // Update payment status if delivered and COD
         if (newStatus == OrderStatus.DELIVERED && order.isCod()) {
             order.setPaymentStatus(PaymentStatus.COD_COLLECTED);
         }
 
         Order savedOrder = orderRepository.save(order);
 
-        // Create IMMUTABLE TrackingEvent
         TrackingEvent trackingEvent = TrackingEvent.builder()
                 .orderId(order.getId())
                 .previousStatus(previousStatus)

@@ -27,7 +27,6 @@
   }
 }
 
-/* Enterprise Custom Scrollbars */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
@@ -43,7 +42,6 @@
   background: #94a3b8;
 }
 
-/* Data Table Utility Styles */
 .table-compact th, .table-compact td {
   padding-top: 0.625rem;
   padding-bottom: 0.625rem;

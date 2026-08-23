@@ -48,8 +48,7 @@ public class OrderController {
     @Operation(summary = "Create shipment order draft (Status: CREATED)")
     public ResponseEntity<OrderResponse> createOrder(
             @AuthenticationPrincipal CustomUserPrincipal principal,
-            @Valid @RequestBody CreateOrderRequest request
-    ) {
+            @Valid @RequestBody CreateOrderRequest request) {
         Customer customer;
         if (principal != null && principal.getUser().getRole() == UserRole.CUSTOMER) {
             customer = customerRepository.findByUserId(principal.getUser().getId())
@@ -62,7 +61,6 @@ public class OrderController {
         String pickupZone = zoneResolverService.getZoneCodeForPincode(request.getSenderPincode());
         String dropZone = zoneResolverService.getZoneCodeForPincode(request.getRecipientPincode());
 
-        // Package calculations
         double volWeightVal = (request.getLengthCm() * request.getWidthCm() * request.getHeightCm()) / 5000.0;
         BigDecimal volumetricWeight = BigDecimal.valueOf(volWeightVal).setScale(2, RoundingMode.HALF_UP);
         BigDecimal chargeableWeight = request.getActualWeightKg().max(volumetricWeight);
@@ -100,7 +98,6 @@ public class OrderController {
                 .currentAttemptCount(0)
                 .build();
 
-        // Calculate and attach pricing snapshot
         PricingSnapshot snapshot = pricingEngineService.createSnapshotForOrder(order);
         order.setPricingSnapshot(snapshot);
 
@@ -109,8 +106,7 @@ public class OrderController {
         auditLogService.logAction(
                 principal != null ? principal.getId() : 0L,
                 principal != null ? principal.getUser().getRole() : UserRole.CUSTOMER,
-                "ORDER_CREATE", "ORDER", "Created order " + savedOrder.getTrackingNumber(), null
-        );
+                "ORDER_CREATE", "ORDER", "Created order " + savedOrder.getTrackingNumber(), null);
 
         return ResponseEntity.status(HttpStatus.CREATED).body(mapToResponse(savedOrder));
     }
@@ -119,35 +115,30 @@ public class OrderController {
     @Operation(summary = "Confirm shipment order, lock pricing snapshot, and trigger agent assignment")
     public ResponseEntity<OrderResponse> confirmOrder(
             @PathVariable Long id,
-            @AuthenticationPrincipal CustomUserPrincipal principal
-    ) {
+            @AuthenticationPrincipal CustomUserPrincipal principal) {
         Order order = orderRepository.findById(id)
                 .orElseThrow(() -> new IllegalArgumentException("Order not found: " + id));
 
         verifyOrderAccess(order, principal);
 
         if (order.getStatus() != OrderStatus.CREATED) {
-            throw new IllegalStateException("Order " + order.getTrackingNumber() + " is already confirmed or processed");
+            throw new IllegalStateException(
+                    "Order " + order.getTrackingNumber() + " is already confirmed or processed");
         }
 
-        // Transition status CREATED -> CONFIRMED
         order = orderStateMachineService.transitionStatus(
                 order, OrderStatus.CONFIRMED,
                 principal != null ? principal.getId() : order.getCustomer().getUser().getId(),
                 principal != null ? principal.getUser().getRole() : UserRole.CUSTOMER,
-                "Order confirmed by customer", null
-        );
+                "Order confirmed by customer", null);
 
-        // Auto-assign candidate agent
         try {
             assignmentEngineService.autoAssignAgentToOrder(order);
             order = orderStateMachineService.transitionStatus(
                     order, OrderStatus.ASSIGNED,
                     principal != null ? principal.getId() : 0L,
-                    UserRole.ADMIN, "Automatically assigned nearest candidate agent", null
-            );
+                    UserRole.ADMIN, "Automatically assigned nearest candidate agent", null);
         } catch (Exception ex) {
-            // Agent assignment deferred
         }
 
         return ResponseEntity.ok(mapToResponse(order));
@@ -157,8 +148,7 @@ public class OrderController {
     @Operation(summary = "Get detailed order information by ID")
     public ResponseEntity<OrderResponse> getOrderById(
             @PathVariable Long id,
-            @AuthenticationPrincipal CustomUserPrincipal principal
-    ) {
+            @AuthenticationPrincipal CustomUserPrincipal principal) {
         Order order = orderRepository.findById(id)
                 .orElseThrow(() -> new IllegalArgumentException("Order not found: " + id));
 
@@ -171,7 +161,8 @@ public class OrderController {
     @Operation(summary = "Get order by tracking number")
     public ResponseEntity<OrderResponse> getOrderByTrackingNumber(@PathVariable String trackingNumber) {
         Order order = orderRepository.findByTrackingNumber(trackingNumber)
-                .orElseThrow(() -> new IllegalArgumentException("Order not found with tracking number: " + trackingNumber));
+                .orElseThrow(
+                        () -> new IllegalArgumentException("Order not found with tracking number: " + trackingNumber));
         return ResponseEntity.ok(mapToResponse(order));
     }
 
@@ -200,8 +191,7 @@ public class OrderController {
     public ResponseEntity<OrderResponse> updateOrderStatus(
             @PathVariable Long id,
             @Valid @RequestBody StatusUpdateRequest request,
-            @AuthenticationPrincipal CustomUserPrincipal principal
-    ) {
+            @AuthenticationPrincipal CustomUserPrincipal principal) {
         Order order = orderRepository.findById(id)
                 .orElseThrow(() -> new IllegalArgumentException("Order not found: " + id));
 
@@ -212,8 +202,10 @@ public class OrderController {
             }
             if (role == UserRole.DELIVERY_AGENT) {
                 DeliveryAgent agent = deliveryAgentRepository.findByUserId(principal.getId()).orElse(null);
-                if (agent == null || order.getAssignedAgent() == null || !order.getAssignedAgent().getId().equals(agent.getId())) {
-                    throw new AccessDeniedException("Delivery agents can only update status for orders assigned to them");
+                if (agent == null || order.getAssignedAgent() == null
+                        || !order.getAssignedAgent().getId().equals(agent.getId())) {
+                    throw new AccessDeniedException(
+                            "Delivery agents can only update status for orders assigned to them");
                 }
             }
         }
@@ -225,8 +217,7 @@ public class OrderController {
             failedDeliveryService.recordDeliveryFailure(order, actorId, request.getReason());
         } else {
             order = orderStateMachineService.transitionStatus(
-                    order, request.getNewStatus(), actorId, actorRole, request.getReason(), request.getMetadata()
-            );
+                    order, request.getNewStatus(), actorId, actorRole, request.getReason(), request.getMetadata());
 
             if (request.getNewStatus() == OrderStatus.DELIVERED && order.getAssignedAgent() != null) {
                 DeliveryAgent agent = order.getAssignedAgent();
@@ -252,8 +243,7 @@ public class OrderController {
 
         if (order.getStatus() == OrderStatus.CONFIRMED || order.getStatus() == OrderStatus.RESCHEDULED) {
             order = orderStateMachineService.transitionStatus(
-                    order, OrderStatus.ASSIGNED, 0L, UserRole.ADMIN, "Auto-assigned by admin trigger", null
-            );
+                    order, OrderStatus.ASSIGNED, 0L, UserRole.ADMIN, "Auto-assigned by admin trigger", null);
         }
 
         return ResponseEntity.ok(mapToResponse(order));
@@ -265,8 +255,7 @@ public class OrderController {
     public ResponseEntity<OrderResponse> manualAssignOrder(
             @PathVariable Long id,
             @RequestParam Long agentId,
-            @RequestParam(required = false) String reason
-    ) {
+            @RequestParam(required = false) String reason) {
         Order order = orderRepository.findById(id)
                 .orElseThrow(() -> new IllegalArgumentException("Order not found: " + id));
 
@@ -274,8 +263,7 @@ public class OrderController {
 
         if (order.getStatus() == OrderStatus.CONFIRMED || order.getStatus() == OrderStatus.RESCHEDULED) {
             order = orderStateMachineService.transitionStatus(
-                    order, OrderStatus.ASSIGNED, 0L, UserRole.ADMIN, "Manually assigned agent ID: " + agentId, reason
-            );
+                    order, OrderStatus.ASSIGNED, 0L, UserRole.ADMIN, "Manually assigned agent ID: " + agentId, reason);
         }
 
         return ResponseEntity.ok(mapToResponse(order));
@@ -286,8 +274,7 @@ public class OrderController {
     public ResponseEntity<OrderResponse> rescheduleOrder(
             @PathVariable Long id,
             @Valid @RequestBody RescheduleOrderRequest request,
-            @AuthenticationPrincipal CustomUserPrincipal principal
-    ) {
+            @AuthenticationPrincipal CustomUserPrincipal principal) {
         Order order = orderRepository.findById(id)
                 .orElseThrow(() -> new IllegalArgumentException("Order not found: " + id));
 
@@ -305,16 +292,17 @@ public class OrderController {
             @RequestParam(required = false) OrderStatus status,
             @RequestParam(required = false) Long customerId,
             @RequestParam(required = false) Long agentId,
-            @AuthenticationPrincipal CustomUserPrincipal principal
-    ) {
+            @AuthenticationPrincipal CustomUserPrincipal principal) {
         List<Order> orders;
 
         if (principal != null && principal.getUser().getRole() == UserRole.CUSTOMER) {
             Customer customer = customerRepository.findByUserId(principal.getId()).orElse(null);
-            orders = customer != null ? orderRepository.findByCustomerIdOrderByCreatedAtDesc(customer.getId()) : List.of();
+            orders = customer != null ? orderRepository.findByCustomerIdOrderByCreatedAtDesc(customer.getId())
+                    : List.of();
         } else if (principal != null && principal.getUser().getRole() == UserRole.DELIVERY_AGENT) {
             DeliveryAgent agent = deliveryAgentRepository.findByUserId(principal.getId()).orElse(null);
-            orders = agent != null ? orderRepository.findByAssignedAgentIdOrderByCreatedAtDesc(agent.getId()) : List.of();
+            orders = agent != null ? orderRepository.findByAssignedAgentIdOrderByCreatedAtDesc(agent.getId())
+                    : List.of();
         } else {
             if (status != null) {
                 orders = orderRepository.findByStatusOrderByCreatedAtDesc(status);
@@ -337,9 +325,11 @@ public class OrderController {
     }
 
     private void verifyOrderAccess(Order order, CustomUserPrincipal principal) {
-        if (principal == null) return;
+        if (principal == null)
+            return;
         UserRole role = principal.getUser().getRole();
-        if (role == UserRole.ADMIN) return;
+        if (role == UserRole.ADMIN)
+            return;
 
         if (role == UserRole.CUSTOMER) {
             Customer customer = customerRepository.findByUserId(principal.getId()).orElse(null);
@@ -348,7 +338,8 @@ public class OrderController {
             }
         } else if (role == UserRole.DELIVERY_AGENT) {
             DeliveryAgent agent = deliveryAgentRepository.findByUserId(principal.getId()).orElse(null);
-            if (agent == null || order.getAssignedAgent() == null || !order.getAssignedAgent().getId().equals(agent.getId())) {
+            if (agent == null || order.getAssignedAgent() == null
+                    || !order.getAssignedAgent().getId().equals(agent.getId())) {
                 throw new AccessDeniedException("Access denied: Order is not assigned to current delivery agent");
             }
         }
@@ -405,8 +396,10 @@ public class OrderController {
                 .status(order.getStatus())
                 .paymentStatus(order.getPaymentStatus())
                 .assignedAgentId(order.getAssignedAgent() != null ? order.getAssignedAgent().getId() : null)
-                .assignedAgentName(order.getAssignedAgent() != null ? order.getAssignedAgent().getUser().getFullName() : null)
-                .assignedAgentPhone(order.getAssignedAgent() != null ? order.getAssignedAgent().getUser().getPhone() : null)
+                .assignedAgentName(
+                        order.getAssignedAgent() != null ? order.getAssignedAgent().getUser().getFullName() : null)
+                .assignedAgentPhone(
+                        order.getAssignedAgent() != null ? order.getAssignedAgent().getUser().getPhone() : null)
                 .currentAttemptCount(order.getCurrentAttemptCount())
                 .createdAt(order.getCreatedAt())
                 .updatedAt(order.getUpdatedAt())

@@ -1,7 +1,3 @@
-/**
- * Centralized Indian Rupee (INR - ₹) Formatting Utility
- * Formats numbers according to Indian numbering system (e.g. ₹1,25,000)
- */
 
 export const formatINR = (amount?: number | null, showSymbol: boolean = true): string => {
   if (amount === undefined || amount === null || isNaN(amount)) {

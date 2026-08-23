@@ -36,7 +36,6 @@ public class CreateOrderRequest {
     private boolean isCod = false;
     private BigDecimal codAmount = BigDecimal.ZERO;
 
-    // Package details
     @Min(1)
     private double lengthCm;
     @Min(1)
@@ -51,6 +50,5 @@ public class CreateOrderRequest {
     private String description;
     private String itemCategory;
 
-    // Optional pre-generated quoteId
     private String quoteId;
 }

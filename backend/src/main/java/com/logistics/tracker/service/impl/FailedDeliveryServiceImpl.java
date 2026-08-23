@@ -40,13 +40,11 @@ public class FailedDeliveryServiceImpl implements FailedDeliveryService {
             throw new IllegalArgumentException("Failure reason is mandatory when marking delivery as FAILED");
         }
 
-        // Increment attempt count
         int attemptNumber = order.getCurrentAttemptCount() + 1;
         order.setCurrentAttemptCount(attemptNumber);
 
         DeliveryAgent agent = order.getAssignedAgent();
 
-        // Record DeliveryAttempt
         DeliveryAttempt attempt = DeliveryAttempt.builder()
                 .order(order)
                 .attemptNumber(attemptNumber)
@@ -57,7 +55,6 @@ public class FailedDeliveryServiceImpl implements FailedDeliveryService {
                 .build();
         DeliveryAttempt savedAttempt = deliveryAttemptRepository.save(attempt);
 
-        // Reduce agent workload and return status to available if needed
         if (agent != null) {
             agent.setCurrentWorkload(Math.max(0, agent.getCurrentWorkload() - 1));
             if (agent.getCurrentWorkload() == 0) {
@@ -66,24 +63,21 @@ public class FailedDeliveryServiceImpl implements FailedDeliveryService {
             deliveryAgentRepository.save(agent);
         }
 
-        // Transition Order state to FAILED
         orderStateMachineService.transitionStatus(
                 order,
                 OrderStatus.FAILED,
                 agent != null ? agent.getUser().getId() : 0L,
                 UserRole.DELIVERY_AGENT,
                 failureReason,
-                "Delivery attempt #" + attemptNumber + " failed"
-        );
+                "Delivery attempt #" + attemptNumber + " failed");
 
-        // Send notification to customer
         notificationService.sendNotification(
                 order.getCustomer().getUser().getEmail(),
                 order.getCustomer().getUser().getPhone(),
                 "Delivery Failed - Action Required for Order #" + order.getTrackingNumber(),
-                "Your delivery attempt failed due to: " + failureReason + ". Please log in to reschedule your delivery.",
-                "EMAIL"
-        );
+                "Your delivery attempt failed due to: " + failureReason
+                        + ". Please log in to reschedule your delivery.",
+                "EMAIL");
 
         return savedAttempt;
     }
@@ -91,10 +85,10 @@ public class FailedDeliveryServiceImpl implements FailedDeliveryService {
     @Override
     public RescheduleRequest processRescheduleRequest(Order order, RescheduleOrderRequest request) {
         if (order.getStatus() != OrderStatus.FAILED && order.getStatus() != OrderStatus.RESCHEDULED) {
-            throw new IllegalStateException("Only FAILED or RESCHEDULED orders can be rescheduled. Current status: " + order.getStatus());
+            throw new IllegalStateException(
+                    "Only FAILED or RESCHEDULED orders can be rescheduled. Current status: " + order.getStatus());
         }
 
-        // Create RescheduleRequest record
         RescheduleRequest rescheduleRequest = RescheduleRequest.builder()
                 .orderId(order.getId())
                 .requestedDate(request.getRequestedDate())
@@ -105,40 +99,34 @@ public class FailedDeliveryServiceImpl implements FailedDeliveryService {
                 .build();
         RescheduleRequest savedReschedule = rescheduleRequestRepository.save(rescheduleRequest);
 
-        // Transition order status: FAILED -> RESCHEDULED
         orderStateMachineService.transitionStatus(
                 order,
                 OrderStatus.RESCHEDULED,
                 order.getCustomer().getUser().getId(),
                 UserRole.CUSTOMER,
                 "Rescheduled to " + request.getRequestedDate() + " (" + request.getRequestedTimeWindow() + ")",
-                request.getCustomerNote()
-        );
+                request.getCustomerNote());
 
-        // Transition order status: RESCHEDULED -> ASSIGNED (reassign agent)
         orderStateMachineService.transitionStatus(
                 order,
                 OrderStatus.ASSIGNED,
                 order.getCustomer().getUser().getId(),
                 UserRole.CUSTOMER,
                 "Agent reassignment triggered for rescheduled attempt",
-                null
-        );
+                null);
 
-        // Automatically assign eligible agent
         try {
             assignmentEngineService.autoAssignAgentToOrder(order);
         } catch (Exception e) {
-            // If no agent available right now, order remains ASSIGNED/RESCHEDULED for admin queue
         }
 
         notificationService.sendNotification(
                 order.getCustomer().getUser().getEmail(),
                 order.getCustomer().getUser().getPhone(),
                 "Delivery Rescheduled - Order #" + order.getTrackingNumber(),
-                "Your delivery has been successfully rescheduled for " + request.getRequestedDate() + " during " + request.getRequestedTimeWindow(),
-                "EMAIL"
-        );
+                "Your delivery has been successfully rescheduled for " + request.getRequestedDate() + " during "
+                        + request.getRequestedTimeWindow(),
+                "EMAIL");
 
         return savedReschedule;
     }

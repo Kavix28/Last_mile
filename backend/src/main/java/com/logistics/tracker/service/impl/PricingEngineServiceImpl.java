@@ -39,31 +39,28 @@ public class PricingEngineServiceImpl implements PricingEngineService {
             throw new IllegalArgumentException("Package dimensions must be positive non-zero values");
         }
 
-        // 1. Calculate Volumetric Weight: (L x W x H) / 5000
         double volWeightVal = (request.getLengthCm() * request.getWidthCm() * request.getHeightCm()) / 5000.0;
         BigDecimal volumetricWeight = BigDecimal.valueOf(volWeightVal).setScale(2, RoundingMode.HALF_UP);
 
-        // 2. Chargeable Weight: MAX(actualWeight, volumetricWeight)
         BigDecimal chargeableWeight = request.getActualWeightKg().max(volumetricWeight);
 
-        // 3. Determine Zones and Movement Type
         String pickupZone = zoneResolverService.getZoneCodeForPincode(request.getPickupPincode());
         String dropZone = zoneResolverService.getZoneCodeForPincode(request.getDropPincode());
-        MovementType movementType = pickupZone.equalsIgnoreCase(dropZone) ? MovementType.INTRA_ZONE : MovementType.INTER_ZONE;
+        MovementType movementType = pickupZone.equalsIgnoreCase(dropZone) ? MovementType.INTRA_ZONE
+                : MovementType.INTER_ZONE;
 
         CustomerType customerType = request.getCustomerType() != null ? request.getCustomerType() : CustomerType.B2C;
 
-        // 4. Rate Card Lookup
-        RateCard rateCard = rateCardRepository.findByCustomerTypeAndMovementTypeAndActiveTrue(customerType, movementType)
+        RateCard rateCard = rateCardRepository
+                .findByCustomerTypeAndMovementTypeAndActiveTrue(customerType, movementType)
                 .orElseGet(() -> rateCardRepository.findAll().stream()
                         .filter(rc -> rc.isActive() && rc.getMovementType() == movementType)
                         .findFirst()
-                        .orElseThrow(() -> new IllegalStateException("No active rate card found for " + customerType + " / " + movementType)));
+                        .orElseThrow(() -> new IllegalStateException(
+                                "No active rate card found for " + customerType + " / " + movementType)));
 
-        // 5. Weight Slab Lookup
         RateSlab slab = rateSlabRepository.findMatchingSlab(rateCard.getId(), chargeableWeight)
                 .orElseGet(() -> {
-                    // Fallback to highest slab or default calculation
                     if (!rateCard.getSlabs().isEmpty()) {
                         return rateCard.getSlabs().get(rateCard.getSlabs().size() - 1);
                     }
@@ -75,20 +72,19 @@ public class PricingEngineServiceImpl implements PricingEngineService {
                             .build();
                 });
 
-        // 6. Base Charge = baseRate + (chargeableWeight * ratePerKg) + flatExtraFee
         BigDecimal weightCharge = chargeableWeight.multiply(slab.getRatePerKg());
-        BigDecimal baseCharge = rateCard.getBaseRate().add(weightCharge).add(slab.getFlatExtraFee()).setScale(2, RoundingMode.HALF_UP);
+        BigDecimal baseCharge = rateCard.getBaseRate().add(weightCharge).add(slab.getFlatExtraFee()).setScale(2,
+                RoundingMode.HALF_UP);
 
-        // 7. COD Surcharge
         BigDecimal codSurcharge = BigDecimal.ZERO;
-        if (request.isCod() && request.getCodAmount() != null && request.getCodAmount().compareTo(BigDecimal.ZERO) > 0) {
+        if (request.isCod() && request.getCodAmount() != null
+                && request.getCodAmount().compareTo(BigDecimal.ZERO) > 0) {
             BigDecimal percentageSurcharge = request.getCodAmount()
                     .multiply(rateCard.getCodSurchargePercentage())
                     .divide(BigDecimal.valueOf(100), 2, RoundingMode.HALF_UP);
             codSurcharge = percentageSurcharge.max(rateCard.getCodMinSurcharge());
         }
 
-        // 8. Total Charge
         BigDecimal totalCharge = baseCharge.add(codSurcharge).setScale(2, RoundingMode.HALF_UP);
 
         return QuoteResponse.builder()

@@ -30,7 +30,6 @@ const MainContent: React.FC = () => {
     return <LoginView onSwitchToRegister={() => setAuthMode('register')} />;
   }
 
-  // Set default tabs per user role
   const activeTab = currentTab || (
     user.role === 'ADMIN' ? 'admin-dashboard' :
     user.role === 'DELIVERY_AGENT' ? 'agent-deliveries' : 'new-order'

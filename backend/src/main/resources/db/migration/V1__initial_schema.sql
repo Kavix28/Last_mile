@@ -1,6 +1,3 @@
--- Initial Schema Migration for Last-Mile Delivery Tracker Platform
--- Target: PostgreSQL 16 / H2
-
 CREATE TABLE IF NOT EXISTS users (
     id BIGSERIAL PRIMARY KEY,
     email VARCHAR(100) NOT NULL UNIQUE,
@@ -12,7 +9,6 @@ CREATE TABLE IF NOT EXISTS users (
     created_at TIMESTAMP NOT NULL,
     updated_at TIMESTAMP NOT NULL
 );
-
 CREATE TABLE IF NOT EXISTS customers (
     id BIGSERIAL PRIMARY KEY,
     user_id BIGINT NOT NULL UNIQUE REFERENCES users(id),
@@ -21,7 +17,6 @@ CREATE TABLE IF NOT EXISTS customers (
     default_address VARCHAR(255),
     pincode VARCHAR(10)
 );
-
 CREATE TABLE IF NOT EXISTS delivery_agents (
     id BIGSERIAL PRIMARY KEY,
     user_id BIGINT NOT NULL UNIQUE REFERENCES users(id),
@@ -35,7 +30,6 @@ CREATE TABLE IF NOT EXISTS delivery_agents (
     current_longitude DOUBLE PRECISION,
     last_location_update TIMESTAMP
 );
-
 CREATE TABLE IF NOT EXISTS zones (
     id BIGSERIAL PRIMARY KEY,
     code VARCHAR(20) NOT NULL UNIQUE,
@@ -43,7 +37,6 @@ CREATE TABLE IF NOT EXISTS zones (
     description VARCHAR(255),
     active BOOLEAN NOT NULL DEFAULT true
 );
-
 CREATE TABLE IF NOT EXISTS zone_areas (
     id BIGSERIAL PRIMARY KEY,
     zone_id BIGINT NOT NULL REFERENCES zones(id),
@@ -56,42 +49,38 @@ CREATE TABLE IF NOT EXISTS zone_areas (
     active BOOLEAN NOT NULL DEFAULT true,
     CONSTRAINT uk_zone_area_pincode UNIQUE (zone_id, pincode)
 );
-
 CREATE TABLE IF NOT EXISTS rate_cards (
     id BIGSERIAL PRIMARY KEY,
     code VARCHAR(50) NOT NULL UNIQUE,
     name VARCHAR(100) NOT NULL,
     customer_type VARCHAR(20) NOT NULL,
     movement_type VARCHAR(20) NOT NULL,
-    base_rate NUMERIC(10,2) NOT NULL,
-    min_weight_kg NUMERIC(10,2) NOT NULL,
-    cod_surcharge_percentage NUMERIC(5,2) NOT NULL,
-    cod_min_surcharge NUMERIC(10,2) NOT NULL,
+    base_rate NUMERIC(10, 2) NOT NULL,
+    min_weight_kg NUMERIC(10, 2) NOT NULL,
+    cod_surcharge_percentage NUMERIC(5, 2) NOT NULL,
+    cod_min_surcharge NUMERIC(10, 2) NOT NULL,
     active BOOLEAN NOT NULL DEFAULT true
 );
-
 CREATE TABLE IF NOT EXISTS rate_slabs (
     id BIGSERIAL PRIMARY KEY,
     rate_card_id BIGINT NOT NULL REFERENCES rate_cards(id),
-    min_weight_kg NUMERIC(10,2) NOT NULL,
-    max_weight_kg NUMERIC(10,2) NOT NULL,
-    rate_per_kg NUMERIC(10,2) NOT NULL,
-    flat_extra_fee NUMERIC(10,2) NOT NULL
+    min_weight_kg NUMERIC(10, 2) NOT NULL,
+    max_weight_kg NUMERIC(10, 2) NOT NULL,
+    rate_per_kg NUMERIC(10, 2) NOT NULL,
+    flat_extra_fee NUMERIC(10, 2) NOT NULL
 );
-
 CREATE TABLE IF NOT EXISTS packages (
     id BIGSERIAL PRIMARY KEY,
     length_cm DOUBLE PRECISION NOT NULL,
     width_cm DOUBLE PRECISION NOT NULL,
     height_cm DOUBLE PRECISION NOT NULL,
-    actual_weight_kg NUMERIC(10,2) NOT NULL,
-    volumetric_weight_kg NUMERIC(10,2) NOT NULL,
-    chargeable_weight_kg NUMERIC(10,2) NOT NULL,
-    declared_value NUMERIC(10,2),
+    actual_weight_kg NUMERIC(10, 2) NOT NULL,
+    volumetric_weight_kg NUMERIC(10, 2) NOT NULL,
+    chargeable_weight_kg NUMERIC(10, 2) NOT NULL,
+    declared_value NUMERIC(10, 2),
     description VARCHAR(255),
     item_category VARCHAR(50)
 );
-
 CREATE TABLE IF NOT EXISTS pricing_snapshots (
     id BIGSERIAL PRIMARY KEY,
     quote_id VARCHAR(64),
@@ -100,16 +89,15 @@ CREATE TABLE IF NOT EXISTS pricing_snapshots (
     pickup_zone_code VARCHAR(20) NOT NULL,
     drop_zone_code VARCHAR(20) NOT NULL,
     movement_type VARCHAR(20) NOT NULL,
-    actual_weight_kg NUMERIC(10,2) NOT NULL,
-    volumetric_weight_kg NUMERIC(10,2) NOT NULL,
-    chargeable_weight_kg NUMERIC(10,2) NOT NULL,
-    base_charge NUMERIC(10,2) NOT NULL,
-    cod_surcharge NUMERIC(10,2) NOT NULL,
-    total_charge NUMERIC(10,2) NOT NULL,
+    actual_weight_kg NUMERIC(10, 2) NOT NULL,
+    volumetric_weight_kg NUMERIC(10, 2) NOT NULL,
+    chargeable_weight_kg NUMERIC(10, 2) NOT NULL,
+    base_charge NUMERIC(10, 2) NOT NULL,
+    cod_surcharge NUMERIC(10, 2) NOT NULL,
+    total_charge NUMERIC(10, 2) NOT NULL,
     currency VARCHAR(10) NOT NULL DEFAULT 'USD',
     captured_at TIMESTAMP NOT NULL
 );
-
 CREATE TABLE IF NOT EXISTS orders (
     id BIGSERIAL PRIMARY KEY,
     tracking_number VARCHAR(50) NOT NULL UNIQUE,
@@ -125,7 +113,7 @@ CREATE TABLE IF NOT EXISTS orders (
     recipient_pincode VARCHAR(10) NOT NULL,
     drop_zone_code VARCHAR(20) NOT NULL,
     is_cod BOOLEAN NOT NULL DEFAULT false,
-    cod_amount NUMERIC(10,2),
+    cod_amount NUMERIC(10, 2),
     package_id BIGINT REFERENCES packages(id),
     pricing_snapshot_id BIGINT REFERENCES pricing_snapshots(id),
     status VARCHAR(20) NOT NULL DEFAULT 'CREATED',
@@ -136,7 +124,6 @@ CREATE TABLE IF NOT EXISTS orders (
     created_at TIMESTAMP NOT NULL,
     updated_at TIMESTAMP NOT NULL
 );
-
 CREATE TABLE IF NOT EXISTS assignments (
     id BIGSERIAL PRIMARY KEY,
     order_id BIGINT NOT NULL REFERENCES orders(id),
@@ -147,7 +134,6 @@ CREATE TABLE IF NOT EXISTS assignments (
     distance_km DOUBLE PRECISION,
     reason VARCHAR(255)
 );
-
 CREATE TABLE IF NOT EXISTS delivery_attempts (
     id BIGSERIAL PRIMARY KEY,
     order_id BIGINT NOT NULL REFERENCES orders(id),
@@ -159,7 +145,6 @@ CREATE TABLE IF NOT EXISTS delivery_attempts (
     rescheduled_date DATE,
     time_window VARCHAR(50)
 );
-
 CREATE TABLE IF NOT EXISTS tracking_events (
     id BIGSERIAL PRIMARY KEY,
     order_id BIGINT NOT NULL,
@@ -171,7 +156,6 @@ CREATE TABLE IF NOT EXISTS tracking_events (
     reason VARCHAR(255),
     metadata TEXT
 );
-
 CREATE TABLE IF NOT EXISTS reschedule_requests (
     id BIGSERIAL PRIMARY KEY,
     order_id BIGINT NOT NULL,
@@ -182,7 +166,6 @@ CREATE TABLE IF NOT EXISTS reschedule_requests (
     status VARCHAR(20) NOT NULL DEFAULT 'PENDING',
     created_at TIMESTAMP NOT NULL
 );
-
 CREATE TABLE IF NOT EXISTS notifications (
     id BIGSERIAL PRIMARY KEY,
     recipient_email VARCHAR(100),
@@ -193,7 +176,6 @@ CREATE TABLE IF NOT EXISTS notifications (
     sent_at TIMESTAMP NOT NULL,
     status VARCHAR(20) NOT NULL DEFAULT 'SENT'
 );
-
 CREATE TABLE IF NOT EXISTS audit_logs (
     id BIGSERIAL PRIMARY KEY,
     actor_id BIGINT,
@@ -204,7 +186,6 @@ CREATE TABLE IF NOT EXISTS audit_logs (
     timestamp TIMESTAMP NOT NULL,
     ip_address VARCHAR(50)
 );
-
 CREATE TABLE IF NOT EXISTS agent_locations (
     id BIGSERIAL PRIMARY KEY,
     agent_id BIGINT NOT NULL,
@@ -214,7 +195,6 @@ CREATE TABLE IF NOT EXISTS agent_locations (
     heading DOUBLE PRECISION,
     timestamp TIMESTAMP NOT NULL
 );
-
 CREATE INDEX IF NOT EXISTS idx_orders_tracking_num ON orders(tracking_number);
 CREATE INDEX IF NOT EXISTS idx_orders_status ON orders(status);
 CREATE INDEX IF NOT EXISTS idx_orders_customer ON orders(customer_id);

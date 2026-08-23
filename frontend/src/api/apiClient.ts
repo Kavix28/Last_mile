@@ -19,7 +19,6 @@ export const apiClient = axios.create({
   },
 });
 
-// Request Interceptor: Attach JWT Bearer Token if available
 apiClient.interceptors.request.use(
   (config) => {
     const token = localStorage.getItem("token");
@@ -31,12 +30,10 @@ apiClient.interceptors.request.use(
   (error) => Promise.reject(error),
 );
 
-// Response Interceptor: Global Error Handling
 apiClient.interceptors.response.use(
   (response) => response,
   (error) => {
     if (error.response && error.response.status === 401) {
-      // Clear token on unauthorized if not on login/register page
       if (!window.location.pathname.includes("/login")) {
         localStorage.removeItem("token");
         localStorage.removeItem("user");

@@ -24,12 +24,10 @@ public class RegisterRequest {
     @NotNull(message = "Role is required")
     private UserRole role;
 
-    // Optional customer details
     private String companyName;
-    private CustomerType customerType; // B2B or B2C
+    private CustomerType customerType;
     private String defaultAddress;
     private String pincode;
 
-    // Optional agent details
     private String vehicleType;
 }
