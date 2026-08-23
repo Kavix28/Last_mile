@@ -1,7 +1,7 @@
 import React from 'react';
 import { QuoteResponse } from '../api/pricingClient';
-import { Calculator, Tag, Scale, ArrowRight } from 'lucide-react';
 import { Currency } from './Currency';
+import { Calculator, Tag, ShieldCheck } from 'lucide-react';
 
 interface LiveQuoteWidgetProps {
   quote: QuoteResponse | null;
@@ -11,84 +11,68 @@ interface LiveQuoteWidgetProps {
 export const LiveQuoteWidget: React.FC<LiveQuoteWidgetProps> = ({ quote, isLoading }) => {
   if (isLoading) {
     return (
-      <div className="bg-slate-900 p-5 rounded-xl border border-slate-800 text-center">
-        <Calculator className="w-6 h-6 text-sky-400 mx-auto mb-2" />
-        <p className="text-xs text-slate-400 font-medium">Calculating rate quote & volumetric weight...</p>
+      <div className="p-5 bg-white border border-slate-200 rounded-lg shadow-xs flex items-center justify-center text-xs text-slate-500 font-mono">
+        <span className="w-2 h-2 rounded-full bg-blue-600 animate-pulse mr-2"></span>
+        Calculating live delivery tariff...
       </div>
     );
   }
 
   if (!quote) {
     return (
-      <div className="bg-slate-900/60 p-5 rounded-xl border border-slate-800 text-center">
-        <Calculator className="w-6 h-6 text-slate-600 mx-auto mb-2" />
-        <p className="text-xs text-slate-400">Enter package dimensions and pincodes to calculate instant rate quote.</p>
+      <div className="p-5 bg-slate-50 border border-slate-200 rounded-lg text-center space-y-1">
+        <Calculator className="w-5 h-5 text-slate-400 mx-auto mb-1" />
+        <h4 className="text-xs font-semibold text-slate-700">Real-Time Tariff Calculator</h4>
+        <p className="text-[11px] text-slate-500">Enter origin/destination pincodes and weight to compute delivery cost.</p>
       </div>
     );
   }
 
   return (
-    <div className="bg-slate-900 p-5 rounded-xl border border-slate-800 space-y-4">
-      <div className="flex items-center justify-between pb-3 border-b border-slate-800">
+    <div className="bg-white border border-slate-200 rounded-lg p-4 shadow-xs space-y-3">
+      <div className="flex items-center justify-between border-b border-slate-100 pb-2.5">
         <div className="flex items-center gap-2">
-          <div className="p-1.5 bg-sky-950/80 text-sky-400 rounded-md border border-sky-800/80">
-            <Tag className="w-4 h-4" />
-          </div>
-          <div>
-            <h4 className="text-xs font-bold text-slate-200 uppercase tracking-wider">Rate Quote Breakdown</h4>
-            <p className="text-[10px] text-slate-400 font-mono">Ref: {quote.quoteId}</p>
-          </div>
+          <Tag className="w-4 h-4 text-blue-600" />
+          <h4 className="text-xs font-bold text-slate-900 uppercase tracking-wider font-mono">Delivery Quote Breakdown</h4>
         </div>
-        <span className="px-2 py-0.5 text-[10px] font-mono font-medium rounded bg-emerald-950/80 text-emerald-400 border border-emerald-800/80">
-          Guaranteed
+        <span className="px-2 py-0.5 text-[10px] font-mono font-semibold rounded bg-emerald-50 text-emerald-700 border border-emerald-200">
+          ESTIMATE
         </span>
       </div>
 
-      <div className="grid grid-cols-2 gap-2 text-xs">
-        <div className="bg-slate-950 p-2.5 rounded-lg border border-slate-800">
-          <span className="text-slate-400 text-[10px] uppercase font-mono">Routing Zone</span>
-          <div className="font-semibold text-slate-200 flex items-center gap-1 mt-0.5 text-xs">
-            <span>{quote.pickupZone}</span>
-            <ArrowRight className="w-3 h-3 text-slate-500" />
-            <span>{quote.dropZone}</span>
-          </div>
-          <span className="text-[10px] text-sky-400 font-mono block mt-0.5">{quote.movementType}</span>
+      <div className="space-y-2 text-xs">
+        <div className="flex justify-between text-slate-600">
+          <span>Base Charge</span>
+          <Currency amount={quote.baseCharge} className="font-mono text-slate-900 font-medium" />
         </div>
-
-        <div className="bg-slate-950 p-2.5 rounded-lg border border-slate-800">
-          <span className="text-slate-400 text-[10px] uppercase font-mono flex items-center gap-1">
-            <Scale className="w-3 h-3 text-amber-400" /> Billable Weight
-          </span>
-          <div className="font-bold text-slate-100 text-xs mt-0.5">
-            {quote.chargeableWeight} kg
-          </div>
-          <span className="text-[10px] text-slate-400 block mt-0.5 font-mono">
-            Vol: {quote.volumetricWeight}kg | Act: {quote.actualWeight}kg
-          </span>
+        <div className="flex justify-between text-slate-600">
+          <span>Chargeable Weight ({quote.chargeableWeight} kg)</span>
+          <span className="font-mono text-slate-700 text-[11px]">Vol: {quote.volumetricWeight}kg | Act: {quote.actualWeight}kg</span>
         </div>
-      </div>
-
-      <div className="space-y-1.5 text-xs border-t border-slate-800 pt-3">
-        <div className="flex justify-between text-slate-400">
-          <span>Base Charge ({quote.rateCard})</span>
-          <span className="font-mono text-slate-200"><Currency amount={quote.baseCharge} /></span>
+        <div className="flex justify-between text-slate-600">
+          <span>Route Movement</span>
+          <span className="font-mono text-slate-800 font-semibold">{quote.pickupZone} → {quote.dropZone} ({quote.movementType})</span>
         </div>
-
         {quote.codSurcharge > 0 && (
-          <div className="flex justify-between text-slate-400">
-            <span>COD Collection Fee</span>
-            <span className="font-mono text-amber-400">+<Currency amount={quote.codSurcharge} /></span>
+          <div className="flex justify-between text-slate-600">
+            <span>Cash-on-Delivery Surcharge</span>
+            <Currency amount={quote.codSurcharge} className="font-mono text-slate-900 font-medium" />
           </div>
         )}
 
-        <div className="flex justify-between items-center text-xs font-bold text-slate-100 pt-2 border-t border-slate-800">
-          <span>Total Fare</span>
-          <span className="text-base text-emerald-400 font-mono">
-            <Currency amount={quote.totalCharge} />
-          </span>
+        <div className="pt-2 border-t border-slate-200 flex justify-between items-baseline font-semibold">
+          <span className="text-slate-900 text-xs">Total Estimated Cost</span>
+          <Currency amount={quote.totalCharge} className="text-base text-blue-700 font-mono font-bold" />
         </div>
+      </div>
+
+      <div className="p-2 bg-slate-50 rounded border border-slate-200 text-[10px] text-slate-500 font-mono flex items-center justify-between">
+        <span>Applied Rate Card: <strong>{quote.rateCard}</strong></span>
+        <span className="flex items-center gap-1 text-emerald-700 font-semibold">
+          <ShieldCheck className="w-3 h-3" />
+          Verified Rate
+        </span>
       </div>
     </div>
   );
 };
-

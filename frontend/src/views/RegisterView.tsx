@@ -16,7 +16,6 @@ export const RegisterView: React.FC<RegisterViewProps> = ({ onSwitchToLogin }) =
   const [role, setRole] = useState<'CUSTOMER' | 'DELIVERY_AGENT' | 'ADMIN'>('CUSTOMER');
   const [companyName, setCompanyName] = useState<string>('');
   const [vehicleType, setVehicleType] = useState<string>('Scooter');
-
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -24,7 +23,6 @@ export const RegisterView: React.FC<RegisterViewProps> = ({ onSwitchToLogin }) =
     e.preventDefault();
     setIsSubmitting(true);
     setError(null);
-
     try {
       const response = await authClient.register({
         email: email.trim(),
@@ -43,33 +41,34 @@ export const RegisterView: React.FC<RegisterViewProps> = ({ onSwitchToLogin }) =
     }
   };
 
+  const fieldClass = "w-full px-3 py-2 rounded-md bg-white border border-slate-300 text-slate-900 text-xs focus:border-blue-500 focus:ring-1 focus:ring-blue-500 focus:outline-none placeholder-slate-400";
+  const labelClass = "block text-xs font-medium text-slate-700 mb-1";
+
   return (
-    <div className="min-h-screen flex items-center justify-center p-4 bg-slate-950">
-      <div className="w-full max-w-md bg-slate-900 border border-slate-800 rounded-2xl p-7 shadow-xl space-y-6">
-        <div className="text-center space-y-1.5">
-          <div className="inline-flex p-2.5 bg-sky-600 text-white rounded-xl shadow-sm mb-1">
-            <Truck className="w-6 h-6" />
+    <div className="min-h-screen flex items-center justify-center p-4 bg-[#F7F8FA]">
+      <div className="w-full max-w-sm bg-white border border-slate-200 rounded-lg p-7 shadow-xs space-y-5">
+        <div className="text-center space-y-1">
+          <div className="inline-flex p-2 bg-slate-900 text-white rounded mb-2">
+            <Truck className="w-5 h-5" />
           </div>
-          <h1 className="text-xl font-bold text-slate-100 tracking-tight">
-            Register Shipper Account
-          </h1>
-          <p className="text-xs text-slate-400">Join LastMile OS Operational Network</p>
+          <h1 className="text-base font-bold text-slate-900 tracking-tight">Register Account</h1>
+          <p className="text-xs text-slate-500">Last Mile Delivery Management System</p>
         </div>
 
         {error && (
-          <div className="p-3 rounded-xl bg-rose-950/80 border border-rose-800 text-rose-300 text-xs flex items-center gap-2">
+          <div className="p-3 rounded-md bg-rose-50 border border-rose-200 text-rose-700 text-xs flex items-center gap-2">
             <ShieldAlert className="w-4 h-4 shrink-0" />
             <span>{error}</span>
           </div>
         )}
 
-        <form onSubmit={handleSubmit} className="space-y-3.5">
+        <form onSubmit={handleSubmit} className="space-y-3">
           <div>
-            <label className="block text-xs font-medium text-slate-300 mb-1">Account Role</label>
+            <label className={labelClass}>Account Role</label>
             <select
               value={role}
               onChange={(e) => setRole(e.target.value as any)}
-              className="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-800 text-slate-200 text-xs focus:border-sky-500 focus:outline-none"
+              className={fieldClass}
             >
               <option value="CUSTOMER">Customer / Shipper</option>
               <option value="DELIVERY_AGENT">Delivery Agent / Courier</option>
@@ -78,62 +77,36 @@ export const RegisterView: React.FC<RegisterViewProps> = ({ onSwitchToLogin }) =
           </div>
 
           <div>
-            <label className="block text-xs font-medium text-slate-300 mb-1">Full Name</label>
-            <input
-              type="text"
-              required
-              value={fullName}
-              onChange={(e) => setFullName(e.target.value)}
-              placeholder="John Doe"
-              className="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-800 text-slate-200 text-xs focus:border-sky-500 focus:outline-none"
-            />
+            <label className={labelClass}>Full Name</label>
+            <input type="text" required value={fullName} onChange={(e) => setFullName(e.target.value)} placeholder="Rajesh Kumar" className={fieldClass} />
           </div>
 
           <div>
-            <label className="block text-xs font-medium text-slate-300 mb-1">Email Address</label>
-            <input
-              type="email"
-              required
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              placeholder="user@example.com"
-              className="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-800 text-slate-200 text-xs focus:border-sky-500 focus:outline-none"
-            />
+            <label className={labelClass}>Email Address</label>
+            <input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="user@logistics.com" className={fieldClass} />
           </div>
 
           <div>
-            <label className="block text-xs font-medium text-slate-300 mb-1">Password</label>
-            <input
-              type="password"
-              required
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              placeholder="••••••••"
-              className="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-800 text-slate-200 text-xs focus:border-sky-500 focus:outline-none"
-            />
+            <label className={labelClass}>Phone</label>
+            <input type="text" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="+91 98765 43210" className={fieldClass + " font-mono"} />
+          </div>
+
+          <div>
+            <label className={labelClass}>Password</label>
+            <input type="password" required value={password} onChange={(e) => setPassword(e.target.value)} placeholder="••••••••" className={fieldClass} />
           </div>
 
           {role === 'CUSTOMER' && (
             <div>
-              <label className="block text-xs font-medium text-slate-300 mb-1">Company Name (Optional)</label>
-              <input
-                type="text"
-                value={companyName}
-                onChange={(e) => setCompanyName(e.target.value)}
-                placeholder="Acme Logistics"
-                className="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-800 text-slate-200 text-xs focus:border-sky-500 focus:outline-none"
-              />
+              <label className={labelClass}>Company Name (Optional)</label>
+              <input type="text" value={companyName} onChange={(e) => setCompanyName(e.target.value)} placeholder="Apex Logistics Pvt. Ltd." className={fieldClass} />
             </div>
           )}
 
           {role === 'DELIVERY_AGENT' && (
             <div>
-              <label className="block text-xs font-medium text-slate-300 mb-1">Vehicle Type</label>
-              <select
-                value={vehicleType}
-                onChange={(e) => setVehicleType(e.target.value)}
-                className="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-800 text-slate-200 text-xs focus:border-sky-500 focus:outline-none"
-              >
+              <label className={labelClass}>Vehicle Type</label>
+              <select value={vehicleType} onChange={(e) => setVehicleType(e.target.value)} className={fieldClass}>
                 <option value="Scooter">Scooter / Motorcycle</option>
                 <option value="Van">Cargo Van</option>
                 <option value="Truck">Medium Truck</option>
@@ -144,18 +117,15 @@ export const RegisterView: React.FC<RegisterViewProps> = ({ onSwitchToLogin }) =
           <button
             type="submit"
             disabled={isSubmitting}
-            className="w-full py-2.5 rounded-lg bg-sky-600 hover:bg-sky-500 text-white font-semibold text-xs transition-all disabled:opacity-50 flex items-center justify-center gap-2"
+            className="w-full py-2.5 rounded-md bg-slate-900 hover:bg-slate-800 text-white font-semibold text-sm transition-colors disabled:opacity-50 flex items-center justify-center gap-2 mt-1"
           >
             <span>{isSubmitting ? 'Registering...' : 'Complete Registration'}</span>
             <ArrowRight className="w-4 h-4" />
           </button>
         </form>
 
-        <div className="text-center pt-2 border-t border-slate-800">
-          <button
-            onClick={onSwitchToLogin}
-            className="text-xs text-sky-400 hover:text-sky-300 font-medium"
-          >
+        <div className="text-center pt-1 border-t border-slate-100">
+          <button onClick={onSwitchToLogin} className="text-xs text-blue-600 hover:text-blue-800 font-medium">
             Already registered? Sign in here
           </button>
         </div>

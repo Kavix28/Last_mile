@@ -18,7 +18,6 @@ export const LoginView: React.FC<LoginViewProps> = ({ onSwitchToRegister }) => {
     e.preventDefault();
     setIsSubmitting(true);
     setError(null);
-
     try {
       const response = await authClient.login({ email: email.trim(), password });
       login(response);
@@ -30,43 +29,43 @@ export const LoginView: React.FC<LoginViewProps> = ({ onSwitchToRegister }) => {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center p-4 bg-slate-950">
-      <div className="w-full max-w-md bg-slate-900 border border-slate-800 rounded-2xl p-7 shadow-xl space-y-6">
-        {/* Enterprise Brand Header */}
-        <div className="text-center space-y-1.5">
-          <div className="inline-flex p-2.5 bg-sky-600 text-white rounded-xl shadow-sm mb-1">
-            <Truck className="w-6 h-6" />
+    <div className="min-h-screen flex items-center justify-center p-4 bg-[#F7F8FA]">
+      <div className="w-full max-w-sm bg-white border border-slate-200 rounded-lg p-7 shadow-xs space-y-5">
+        {/* Brand Header */}
+        <div className="text-center space-y-1">
+          <div className="inline-flex p-2 bg-slate-900 text-white rounded mb-2">
+            <Truck className="w-5 h-5" />
           </div>
-          <h1 className="text-xl font-bold text-slate-100 tracking-tight">
-            LASTMILE <span className="text-sky-400 font-mono text-xs">OS</span>
+          <h1 className="text-base font-bold text-slate-900 tracking-tight">
+            LAST MILE <span className="text-blue-600 font-mono text-xs uppercase font-semibold">TRACKER</span>
           </h1>
-          <p className="text-xs text-slate-400">B2B Logistics Operational Infrastructure</p>
+          <p className="text-xs text-slate-500">Enterprise Logistics Operations System</p>
         </div>
 
-        {/* Evaluation Quick Persona Login */}
-        <div className="bg-slate-950 p-3.5 rounded-xl border border-slate-800 space-y-2">
-          <span className="text-[10px] font-mono text-slate-400 block font-semibold uppercase tracking-wider text-center">
-            Quick Persona Switcher
+        {/* Demo Persona Quick-Login */}
+        <div className="bg-slate-50 p-3 rounded-md border border-slate-200 space-y-2">
+          <span className="text-[10px] font-mono text-slate-500 block font-semibold uppercase tracking-wider text-center">
+            ⚡ Quick Evaluation Login
           </span>
           <div className="grid grid-cols-3 gap-2">
             <button
               type="button"
               onClick={() => switchDemoUser('admin@logistics.com')}
-              className="px-2 py-1.5 rounded-lg bg-purple-950/80 hover:bg-purple-900 border border-purple-800 text-purple-300 text-xs font-semibold transition-all text-center"
+              className="px-2 py-1.5 rounded bg-purple-50 hover:bg-purple-100 border border-purple-200 text-purple-700 text-xs font-semibold transition-colors text-center"
             >
               Admin
             </button>
             <button
               type="button"
               onClick={() => switchDemoUser('customer@logistics.com')}
-              className="px-2 py-1.5 rounded-lg bg-sky-950/80 hover:bg-sky-900 border border-sky-800 text-sky-300 text-xs font-semibold transition-all text-center"
+              className="px-2 py-1.5 rounded bg-blue-50 hover:bg-blue-100 border border-blue-200 text-blue-700 text-xs font-semibold transition-colors text-center"
             >
               Customer
             </button>
             <button
               type="button"
               onClick={() => switchDemoUser('agent1@logistics.com')}
-              className="px-2 py-1.5 rounded-lg bg-amber-950/80 hover:bg-amber-900 border border-amber-800 text-amber-300 text-xs font-semibold transition-all text-center"
+              className="px-2 py-1.5 rounded bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-700 text-xs font-semibold transition-colors text-center"
             >
               Agent
             </button>
@@ -74,39 +73,39 @@ export const LoginView: React.FC<LoginViewProps> = ({ onSwitchToRegister }) => {
         </div>
 
         {error && (
-          <div className="p-3 rounded-xl bg-rose-950/80 border border-rose-800 text-rose-300 text-xs flex items-center gap-2">
+          <div className="p-3 rounded-md bg-rose-50 border border-rose-200 text-rose-700 text-xs flex items-center gap-2">
             <ShieldAlert className="w-4 h-4 shrink-0" />
             <span>{error}</span>
           </div>
         )}
 
-        <form onSubmit={handleSubmit} className="space-y-4">
+        <form onSubmit={handleSubmit} className="space-y-3.5">
           <div>
-            <label className="block text-xs font-medium text-slate-300 mb-1">Email Address</label>
+            <label className="block text-xs font-medium text-slate-700 mb-1">Email Address</label>
             <div className="relative">
-              <Mail className="w-4 h-4 text-slate-500 absolute left-3 top-2.5" />
+              <Mail className="w-4 h-4 text-slate-400 absolute left-3 top-2.5" />
               <input
                 type="email"
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="user@logistics.com"
-                className="w-full pl-9 pr-3 py-2 rounded-lg bg-slate-950 border border-slate-800 text-slate-200 text-xs focus:border-sky-500 focus:outline-none"
+                className="w-full pl-9 pr-3 py-2 rounded-md bg-white border border-slate-300 text-slate-900 text-xs focus:border-blue-500 focus:ring-1 focus:ring-blue-500 focus:outline-none placeholder-slate-400 font-sans"
               />
             </div>
           </div>
 
           <div>
-            <label className="block text-xs font-medium text-slate-300 mb-1">Password</label>
+            <label className="block text-xs font-medium text-slate-700 mb-1">Password</label>
             <div className="relative">
-              <Lock className="w-4 h-4 text-slate-500 absolute left-3 top-2.5" />
+              <Lock className="w-4 h-4 text-slate-400 absolute left-3 top-2.5" />
               <input
                 type="password"
                 required
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="••••••••"
-                className="w-full pl-9 pr-3 py-2 rounded-lg bg-slate-950 border border-slate-800 text-slate-200 text-xs focus:border-sky-500 focus:outline-none"
+                className="w-full pl-9 pr-3 py-2 rounded-md bg-white border border-slate-300 text-slate-900 text-xs focus:border-blue-500 focus:ring-1 focus:ring-blue-500 focus:outline-none placeholder-slate-400"
               />
             </div>
           </div>
@@ -114,19 +113,19 @@ export const LoginView: React.FC<LoginViewProps> = ({ onSwitchToRegister }) => {
           <button
             type="submit"
             disabled={isSubmitting}
-            className="w-full py-2.5 rounded-lg bg-sky-600 hover:bg-sky-500 text-white font-semibold text-xs transition-all disabled:opacity-50 flex items-center justify-center gap-2"
+            className="w-full py-2.5 rounded-md bg-slate-900 hover:bg-slate-800 text-white font-semibold text-sm transition-colors disabled:opacity-50 flex items-center justify-center gap-2"
           >
-            <span>{isSubmitting ? 'Authenticating...' : 'Sign In to Console'}</span>
+            <span>{isSubmitting ? 'Authenticating...' : 'Sign In'}</span>
             <ArrowRight className="w-4 h-4" />
           </button>
         </form>
 
-        <div className="text-center pt-2 border-t border-slate-800">
+        <div className="text-center pt-1 border-t border-slate-100">
           <button
             onClick={onSwitchToRegister}
-            className="text-xs text-sky-400 hover:text-sky-300 font-medium"
+            className="text-xs text-blue-600 hover:text-blue-800 font-medium"
           >
-            Don't have an account? Register new shipper account
+            Don't have an account? Register new account
           </button>
         </div>
       </div>

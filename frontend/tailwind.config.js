@@ -8,15 +8,27 @@ export default {
     extend: {
       colors: {
         brand: {
-          50: '#f0f9ff',
-          100: '#e0f2fe',
-          500: '#0284c7',
-          600: '#0369a1',
-          700: '#075985',
-          900: '#0c4a6e',
+          50: '#f0f7ff',
+          100: '#e0effe',
+          200: '#bae0fd',
+          500: '#1d64ec',
+          600: '#154ecb',
+          700: '#133ea3',
+          800: '#143584',
+          900: '#152e69',
+        },
+        surface: {
+          DEFAULT: '#ffffff',
+          subtle: '#f7f8fa',
+          muted: '#f1f3f7',
         }
+      },
+      fontFamily: {
+        sans: ['Inter', 'system-ui', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif'],
+        mono: ['JetBrains Mono', 'Menlo', 'Monaco', 'Consolas', 'Liberation Mono', 'Courier New', 'monospace'],
       }
     },
   },
   plugins: [],
 }
+
