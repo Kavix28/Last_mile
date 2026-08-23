@@ -12,6 +12,8 @@ services:
         fromDatabase:
           name: last-mile-postgres
           property: connectionString
+      - key: SPRING_DATASOURCE_DRIVER
+        value: org.postgresql.Driver
       - key: SPRING_DATASOURCE_USERNAME
         fromDatabase:
           name: last-mile-postgres
