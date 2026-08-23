@@ -150,11 +150,11 @@ export const CustomerPortal: React.FC<CustomerPortalProps> = ({ activeTab }) => 
               </div>
             )}
 
-            <form onSubmit={handleCreateOrder} className="space-y-6">
+            <form onSubmit={handleCreateOrder} className="space-y-5">
               {/* Pickup Address */}
               <div>
-                <h3 className="text-xs font-bold text-sky-400 uppercase tracking-wider mb-3">1. Pickup Address (Origin)</h3>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <h3 className="text-xs font-bold text-sky-400 uppercase tracking-wider mb-2.5 font-mono">1. Origin Address (Pickup)</h3>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
                     <label className="block text-xs font-medium text-slate-300 mb-1">Sender Full Name</label>
                     <input
@@ -162,7 +162,7 @@ export const CustomerPortal: React.FC<CustomerPortalProps> = ({ activeTab }) => 
                       required
                       value={senderName}
                       onChange={(e) => setSenderName(e.target.value)}
-                      className="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-slate-200 text-xs focus:border-sky-500 focus:outline-none"
+                      className="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-800 text-slate-200 text-xs focus:border-sky-500 focus:outline-none"
                     />
                   </div>
                   <div>
@@ -172,7 +172,7 @@ export const CustomerPortal: React.FC<CustomerPortalProps> = ({ activeTab }) => 
                       required
                       value={senderPhone}
                       onChange={(e) => setSenderPhone(e.target.value)}
-                      className="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-slate-200 text-xs focus:border-sky-500 focus:outline-none"
+                      className="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-800 text-slate-200 text-xs focus:border-sky-500 focus:outline-none"
                     />
                   </div>
                   <div className="sm:col-span-2">
@@ -182,7 +182,7 @@ export const CustomerPortal: React.FC<CustomerPortalProps> = ({ activeTab }) => 
                       required
                       value={senderAddress}
                       onChange={(e) => setSenderAddress(e.target.value)}
-                      className="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-slate-200 text-xs focus:border-sky-500 focus:outline-none"
+                      className="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-800 text-slate-200 text-xs focus:border-sky-500 focus:outline-none"
                     />
                   </div>
                   <div>
@@ -192,7 +192,7 @@ export const CustomerPortal: React.FC<CustomerPortalProps> = ({ activeTab }) => 
                       required
                       value={senderPincode}
                       onChange={(e) => setSenderPincode(e.target.value)}
-                      className="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-slate-200 text-xs font-mono focus:border-sky-500 focus:outline-none"
+                      className="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-800 text-slate-200 text-xs font-mono focus:border-sky-500 focus:outline-none"
                     />
                   </div>
                 </div>
@@ -200,8 +200,8 @@ export const CustomerPortal: React.FC<CustomerPortalProps> = ({ activeTab }) => 
 
               {/* Delivery Address */}
               <div>
-                <h3 className="text-xs font-bold text-indigo-400 uppercase tracking-wider mb-3">2. Delivery Address (Destination)</h3>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <h3 className="text-xs font-bold text-indigo-400 uppercase tracking-wider mb-2.5 font-mono">2. Destination Address (Dropoff)</h3>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
                     <label className="block text-xs font-medium text-slate-300 mb-1">Recipient Name</label>
                     <input
@@ -209,7 +209,7 @@ export const CustomerPortal: React.FC<CustomerPortalProps> = ({ activeTab }) => 
                       required
                       value={recipientName}
                       onChange={(e) => setRecipientName(e.target.value)}
-                      className="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-slate-200 text-xs focus:border-sky-500 focus:outline-none"
+                      className="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-800 text-slate-200 text-xs focus:border-sky-500 focus:outline-none"
                     />
                   </div>
                   <div>
@@ -219,7 +219,7 @@ export const CustomerPortal: React.FC<CustomerPortalProps> = ({ activeTab }) => 
                       required
                       value={recipientPhone}
                       onChange={(e) => setRecipientPhone(e.target.value)}
-                      className="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-slate-200 text-xs focus:border-sky-500 focus:outline-none"
+                      className="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-800 text-slate-200 text-xs focus:border-sky-500 focus:outline-none"
                     />
                   </div>
                   <div className="sm:col-span-2">
@@ -229,7 +229,7 @@ export const CustomerPortal: React.FC<CustomerPortalProps> = ({ activeTab }) => 
                       required
                       value={recipientAddress}
                       onChange={(e) => setRecipientAddress(e.target.value)}
-                      className="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-slate-200 text-xs focus:border-sky-500 focus:outline-none"
+                      className="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-800 text-slate-200 text-xs focus:border-sky-500 focus:outline-none"
                     />
                   </div>
                   <div>
@@ -239,7 +239,7 @@ export const CustomerPortal: React.FC<CustomerPortalProps> = ({ activeTab }) => 
                       required
                       value={recipientPincode}
                       onChange={(e) => setRecipientPincode(e.target.value)}
-                      className="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-slate-200 text-xs font-mono focus:border-sky-500 focus:outline-none"
+                      className="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-800 text-slate-200 text-xs font-mono focus:border-sky-500 focus:outline-none"
                     />
                   </div>
                 </div>
@@ -247,8 +247,8 @@ export const CustomerPortal: React.FC<CustomerPortalProps> = ({ activeTab }) => 
 
               {/* Package Specs */}
               <div>
-                <h3 className="text-xs font-bold text-purple-400 uppercase tracking-wider mb-3">3. Package Dimensions & Weight</h3>
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+                <h3 className="text-xs font-bold text-purple-400 uppercase tracking-wider mb-2.5 font-mono">3. Package Specifications</h3>
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                   <div>
                     <label className="block text-[11px] font-medium text-slate-300 mb-1">Length (cm)</label>
                     <input
@@ -257,7 +257,7 @@ export const CustomerPortal: React.FC<CustomerPortalProps> = ({ activeTab }) => 
                       required
                       value={lengthCm}
                       onChange={(e) => setLengthCm(Number(e.target.value))}
-                      className="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-slate-200 text-xs font-mono focus:border-sky-500"
+                      className="w-full px-3 py-1.5 rounded-lg bg-slate-950 border border-slate-800 text-slate-200 text-xs font-mono focus:border-sky-500"
                     />
                   </div>
                   <div>
@@ -268,7 +268,7 @@ export const CustomerPortal: React.FC<CustomerPortalProps> = ({ activeTab }) => 
                       required
                       value={widthCm}
                       onChange={(e) => setWidthCm(Number(e.target.value))}
-                      className="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-slate-200 text-xs font-mono focus:border-sky-500"
+                      className="w-full px-3 py-1.5 rounded-lg bg-slate-950 border border-slate-800 text-slate-200 text-xs font-mono focus:border-sky-500"
                     />
                   </div>
                   <div>
@@ -279,7 +279,7 @@ export const CustomerPortal: React.FC<CustomerPortalProps> = ({ activeTab }) => 
                       required
                       value={heightCm}
                       onChange={(e) => setHeightCm(Number(e.target.value))}
-                      className="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-slate-200 text-xs font-mono focus:border-sky-500"
+                      className="w-full px-3 py-1.5 rounded-lg bg-slate-950 border border-slate-800 text-slate-200 text-xs font-mono focus:border-sky-500"
                     />
                   </div>
                   <div>
@@ -291,23 +291,23 @@ export const CustomerPortal: React.FC<CustomerPortalProps> = ({ activeTab }) => 
                       required
                       value={actualWeightKg}
                       onChange={(e) => setActualWeightKg(Number(e.target.value))}
-                      className="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-slate-200 text-xs font-mono focus:border-sky-500"
+                      className="w-full px-3 py-1.5 rounded-lg bg-slate-950 border border-slate-800 text-slate-200 text-xs font-mono focus:border-sky-500"
                     />
                   </div>
                 </div>
               </div>
 
               {/* Payment Type */}
-              <div className="p-4 rounded-xl bg-slate-950 border border-slate-800 flex items-center justify-between">
-                <div className="flex items-center gap-3">
+              <div className="p-3.5 rounded-lg bg-slate-950 border border-slate-800 flex items-center justify-between">
+                <div className="flex items-center gap-2.5">
                   <input
                     type="checkbox"
                     id="codCheck"
                     checked={isCod}
                     onChange={(e) => setIsCod(e.target.checked)}
-                    className="w-4 h-4 rounded text-sky-600 bg-slate-900 border-slate-700"
+                    className="w-4 h-4 rounded text-sky-600 bg-slate-900 border-slate-700 focus:ring-0"
                   />
-                  <label htmlFor="codCheck" className="text-xs font-semibold text-slate-200 cursor-pointer">
+                  <label htmlFor="codCheck" className="text-xs font-medium text-slate-200 cursor-pointer">
                     Enable Cash-On-Delivery (COD)
                   </label>
                 </div>
@@ -320,7 +320,7 @@ export const CustomerPortal: React.FC<CustomerPortalProps> = ({ activeTab }) => 
                       min="1"
                       value={codAmount}
                       onChange={(e) => setCodAmount(Number(e.target.value))}
-                      className="w-24 px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-amber-400 font-mono text-xs"
+                      className="w-24 px-2.5 py-1 rounded bg-slate-900 border border-slate-700 text-amber-400 font-mono text-xs"
                     />
                   </div>
                 )}
@@ -329,7 +329,7 @@ export const CustomerPortal: React.FC<CustomerPortalProps> = ({ activeTab }) => 
               <button
                 type="submit"
                 disabled={isSubmitting}
-                className="w-full py-3.5 rounded-xl bg-gradient-to-r from-sky-600 to-indigo-600 hover:from-sky-500 hover:to-indigo-500 text-white font-bold text-sm shadow-xl shadow-sky-600/25 transition-all disabled:opacity-50 flex items-center justify-center gap-2"
+                className="w-full py-3 rounded-lg bg-sky-600 hover:bg-sky-500 text-white font-semibold text-xs transition-all disabled:opacity-50 flex items-center justify-center gap-2"
               >
                 {isSubmitting ? <RefreshCw className="w-4 h-4 animate-spin" /> : <Truck className="w-4 h-4" />}
                 <span>{isSubmitting ? 'Processing Dispatch...' : 'Confirm & Dispatch Shipment'}</span>
@@ -346,15 +346,15 @@ export const CustomerPortal: React.FC<CustomerPortalProps> = ({ activeTab }) => 
 
       {/* Orders History List */}
       {activeTab === 'my-orders' && (
-        <div className="bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-xl">
-          <div className="flex items-center justify-between mb-6 pb-4 border-b border-slate-800">
+        <div className="bg-slate-900 border border-slate-800 rounded-xl p-5 shadow-sm space-y-4">
+          <div className="flex items-center justify-between pb-3 border-b border-slate-800">
             <div>
-              <h2 className="text-xl font-bold text-slate-100">My Shipments</h2>
+              <h2 className="text-lg font-bold text-slate-100 tracking-tight">My Shipments</h2>
               <p className="text-xs text-slate-400">Track shipment progress, view immutable timeline events, or reschedule failed attempts.</p>
             </div>
             <button
               onClick={fetchOrders}
-              className="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs flex items-center gap-1.5 border border-slate-700"
+              className="px-3 py-1.5 rounded-lg bg-slate-950 hover:bg-slate-800 text-slate-300 text-xs flex items-center gap-1.5 border border-slate-800 font-medium"
             >
               <RefreshCw className="w-3.5 h-3.5" /> Refresh
             </button>
@@ -368,42 +368,42 @@ export const CustomerPortal: React.FC<CustomerPortalProps> = ({ activeTab }) => 
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs border-collapse">
                 <thead>
-                  <tr className="border-b border-slate-800 text-slate-400 uppercase tracking-wider text-[10px]">
-                    <th className="py-3 px-4">Tracking #</th>
-                    <th className="py-3 px-4">Recipient</th>
-                    <th className="py-3 px-4">Route</th>
-                    <th className="py-3 px-4">Charge</th>
-                    <th className="py-3 px-4">Status</th>
-                    <th className="py-3 px-4">Actions</th>
+                  <tr className="border-b border-slate-800 text-slate-400 uppercase tracking-wider text-[10px] font-mono">
+                    <th className="py-2.5 px-3">Tracking #</th>
+                    <th className="py-2.5 px-3">Recipient</th>
+                    <th className="py-2.5 px-3">Route</th>
+                    <th className="py-2.5 px-3 text-right">Charge</th>
+                    <th className="py-2.5 px-3">Status</th>
+                    <th className="py-2.5 px-3 text-right">Actions</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-800/60">
                   {orders.map((o) => (
                     <tr key={o.id} className="hover:bg-slate-800/40 transition-colors">
-                      <td className="py-3.5 px-4 font-mono font-semibold text-sky-400">{o.trackingNumber}</td>
-                      <td className="py-3.5 px-4">
+                      <td className="py-3 px-3 font-mono font-semibold text-sky-400">{o.trackingNumber}</td>
+                      <td className="py-3 px-3">
                         <div className="font-semibold text-slate-200">{o.recipientName}</div>
                         <div className="text-[11px] text-slate-400">{o.recipientAddress}</div>
                       </td>
-                      <td className="py-3.5 px-4 font-mono text-[11px] text-slate-300">
+                      <td className="py-3 px-3 font-mono text-[11px] text-slate-300">
                         {o.pickupZoneCode} → {o.dropZoneCode}
                       </td>
-                      <td className="py-3.5 px-4 font-mono font-bold text-emerald-400"><Currency amount={o.totalCharge} /></td>
-                      <td className="py-3.5 px-4">
+                      <td className="py-3 px-3 font-mono font-bold text-emerald-400 text-right"><Currency amount={o.totalCharge} /></td>
+                      <td className="py-3 px-3">
                         <StatusBadge status={o.status} />
                       </td>
-                      <td className="py-3.5 px-4">
-                        <div className="flex items-center gap-2">
+                      <td className="py-3 px-3 text-right">
+                        <div className="flex items-center justify-end gap-2">
                           <button
                             onClick={() => openTimeline(o)}
-                            className="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-[11px] border border-slate-700 transition-colors"
+                            className="px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-200 text-[11px] border border-slate-700 transition-colors font-medium"
                           >
                             Timeline
                           </button>
                           {(o.status === 'FAILED' || o.status === 'RESCHEDULED') && (
                             <button
                               onClick={() => setRescheduleOrder(o)}
-                              className="px-2.5 py-1 rounded-lg bg-orange-950 text-orange-300 border border-orange-800 hover:bg-orange-900 text-[11px] font-semibold transition-colors"
+                              className="px-2.5 py-1 rounded bg-orange-950/80 text-orange-300 border border-orange-800/80 hover:bg-orange-900 text-[11px] font-semibold transition-colors"
                             >
                               Reschedule
                             </button>
@@ -421,16 +421,16 @@ export const CustomerPortal: React.FC<CustomerPortalProps> = ({ activeTab }) => 
 
       {/* Timeline Modal */}
       {isTimelineOpen && selectedOrder && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm">
-          <div className="bg-slate-900 border border-slate-800 rounded-2xl w-full max-w-2xl p-6 shadow-2xl relative max-h-[85vh] overflow-y-auto">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80">
+          <div className="bg-slate-900 border border-slate-800 rounded-xl w-full max-w-2xl p-5 shadow-2xl relative max-h-[85vh] overflow-y-auto">
             <button
               onClick={() => setIsTimelineOpen(false)}
-              className="absolute top-4 right-4 p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800"
+              className="absolute top-4 right-4 p-1.5 rounded text-slate-400 hover:text-white hover:bg-slate-800"
             >
               ✕
             </button>
-            <h3 className="text-lg font-bold text-slate-100 mb-1">Immutable Timeline Audit History</h3>
-            <p className="text-xs text-slate-400 font-mono mb-6">Tracking #{selectedOrder.trackingNumber}</p>
+            <h3 className="text-base font-bold text-slate-100 mb-0.5">Timeline Audit History</h3>
+            <p className="text-xs text-slate-400 font-mono mb-5">Tracking #{selectedOrder.trackingNumber}</p>
             <TimelineView events={timelineEvents} />
           </div>
         </div>
@@ -449,3 +449,4 @@ export const CustomerPortal: React.FC<CustomerPortalProps> = ({ activeTab }) => 
     </div>
   );
 };
+

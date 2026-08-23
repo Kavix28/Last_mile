@@ -1,6 +1,6 @@
 import React from 'react';
 import { useAuth } from '../context/AuthContext';
-import { Truck, User, LogOut, Shield, Package, UserCheck } from 'lucide-react';
+import { Truck, LogOut } from 'lucide-react';
 
 interface NavbarProps {
   currentTab: string;
@@ -13,56 +13,56 @@ export const Navbar: React.FC<NavbarProps> = ({ currentTab, setCurrentTab }) => 
   const roleColor = (role?: string) => {
     switch (role) {
       case 'ADMIN':
-        return 'bg-purple-950 text-purple-300 border-purple-800';
+        return 'bg-purple-950/80 text-purple-300 border-purple-800/80';
       case 'DELIVERY_AGENT':
-        return 'bg-amber-950 text-amber-300 border-amber-800';
+        return 'bg-amber-950/80 text-amber-300 border-amber-800/80';
       case 'CUSTOMER':
-        return 'bg-blue-950 text-blue-300 border-blue-800';
+        return 'bg-sky-950/80 text-sky-300 border-sky-800/80';
       default:
-        return 'bg-slate-800 text-slate-300 border-slate-700';
+        return 'bg-slate-900 text-slate-400 border-slate-800';
     }
   };
 
   return (
-    <header className="bg-slate-900 border-b border-slate-800 sticky top-0 z-40">
+    <header className="bg-slate-950 border-b border-slate-800/80 sticky top-0 z-40">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between h-16">
-          {/* Brand Logo */}
+        <div className="flex items-center justify-between h-14">
+          {/* Enterprise Logistics Branding */}
           <div className="flex items-center gap-3">
-            <div className="p-2 bg-gradient-to-tr from-sky-600 to-indigo-600 rounded-xl shadow-lg shadow-sky-500/20 text-white">
-              <Truck className="w-6 h-6" />
+            <div className="p-1.5 bg-sky-600 text-white rounded-lg shadow-sm">
+              <Truck className="w-5 h-5" />
             </div>
-            <div>
-              <span className="text-lg font-extrabold bg-gradient-to-r from-sky-400 to-indigo-300 bg-clip-text text-transparent">
-                LASTMILE OS
+            <div className="flex items-center gap-2">
+              <span className="text-base font-bold text-slate-100 tracking-tight">
+                LASTMILE <span className="text-sky-400 font-mono text-xs uppercase ml-0.5">OS</span>
               </span>
-              <span className="hidden sm:inline-block ml-2 text-xs font-mono px-2 py-0.5 rounded bg-slate-800 text-slate-400 border border-slate-700">
+              <span className="hidden sm:inline-block text-[10px] font-mono px-1.5 py-0.5 rounded bg-slate-900 text-slate-400 border border-slate-800">
                 PROD v1.0
               </span>
             </div>
           </div>
 
-          {/* Navigation Links for Active User Role */}
+          {/* Operational Navigation Tabs */}
           {user && (
-            <nav className="hidden md:flex items-center gap-1 bg-slate-950/60 p-1.5 rounded-xl border border-slate-800/80">
+            <nav className="hidden md:flex items-center gap-1 bg-slate-900/90 p-1 rounded-lg border border-slate-800">
               {user.role === 'CUSTOMER' && (
                 <>
                   <button
                     onClick={() => setCurrentTab('new-order')}
-                    className={`px-3 py-1.5 text-xs font-semibold rounded-lg transition-all ${
+                    className={`px-3 py-1 text-xs font-semibold rounded transition-all ${
                       currentTab === 'new-order'
-                        ? 'bg-sky-600 text-white shadow-md shadow-sky-600/30'
-                        : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/50'
+                        ? 'bg-sky-600 text-white shadow-sm'
+                        : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/60'
                     }`}
                   >
                     + Create Shipment
                   </button>
                   <button
                     onClick={() => setCurrentTab('my-orders')}
-                    className={`px-3 py-1.5 text-xs font-semibold rounded-lg transition-all ${
+                    className={`px-3 py-1 text-xs font-semibold rounded transition-all ${
                       currentTab === 'my-orders'
-                        ? 'bg-sky-600 text-white shadow-md shadow-sky-600/30'
-                        : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/50'
+                        ? 'bg-sky-600 text-white shadow-sm'
+                        : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/60'
                     }`}
                   >
                     My Shipments
@@ -71,68 +71,66 @@ export const Navbar: React.FC<NavbarProps> = ({ currentTab, setCurrentTab }) => 
               )}
 
               {user.role === 'DELIVERY_AGENT' && (
-                <>
-                  <button
-                    onClick={() => setCurrentTab('agent-deliveries')}
-                    className={`px-3 py-1.5 text-xs font-semibold rounded-lg transition-all ${
-                      currentTab === 'agent-deliveries'
-                        ? 'bg-amber-600 text-white shadow-md shadow-amber-600/30'
-                        : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/50'
-                    }`}
-                  >
-                    Assigned Deliveries
-                  </button>
-                </>
+                <button
+                  onClick={() => setCurrentTab('agent-deliveries')}
+                  className={`px-3 py-1 text-xs font-semibold rounded transition-all ${
+                    currentTab === 'agent-deliveries'
+                      ? 'bg-amber-600 text-white shadow-sm'
+                      : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/60'
+                  }`}
+                >
+                  Assigned Deliveries
+                </button>
               )}
 
               {user.role === 'ADMIN' && (
                 <>
                   <button
                     onClick={() => setCurrentTab('admin-dashboard')}
-                    className={`px-3 py-1.5 text-xs font-semibold rounded-lg transition-all ${
+                    className={`px-3 py-1 text-xs font-semibold rounded transition-all ${
                       currentTab === 'admin-dashboard'
-                        ? 'bg-purple-600 text-white shadow-md shadow-purple-600/30'
-                        : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/50'
+                        ? 'bg-purple-600 text-white shadow-sm'
+                        : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/60'
                     }`}
                   >
                     Analytics Dashboard
                   </button>
                   <button
                     onClick={() => setCurrentTab('admin-orders')}
-                    className={`px-3 py-1.5 text-xs font-semibold rounded-lg transition-all ${
+                    className={`px-3 py-1 text-xs font-semibold rounded transition-all ${
                       currentTab === 'admin-orders'
-                        ? 'bg-purple-600 text-white shadow-md shadow-purple-600/30'
-                        : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/50'
+                        ? 'bg-purple-600 text-white shadow-sm'
+                        : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/60'
                     }`}
                   >
                     All Orders
                   </button>
                   <button
                     onClick={() => setCurrentTab('admin-zones')}
-                    className={`px-3 py-1.5 text-xs font-semibold rounded-lg transition-all ${
+                    className={`px-3 py-1 text-xs font-semibold rounded transition-all ${
                       currentTab === 'admin-zones'
-                        ? 'bg-purple-600 text-white shadow-md shadow-purple-600/30'
-                        : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/50'
+                        ? 'bg-purple-600 text-white shadow-sm'
+                        : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/60'
                     }`}
                   >
                     Zones & Rates
                   </button>
                   <button
                     onClick={() => setCurrentTab('admin-agents')}
-                    className={`px-3 py-1.5 text-xs font-semibold rounded-lg transition-all ${
+                    className={`px-3 py-1 text-xs font-semibold rounded transition-all ${
                       currentTab === 'admin-agents'
-                        ? 'bg-purple-600 text-white shadow-md shadow-purple-600/30'
-                        : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/50'
+                        ? 'bg-purple-600 text-white shadow-sm'
+                        : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/60'
                     }`}
                   >
                     Agent Roster
                   </button>
                   <button
                     onClick={() => setCurrentTab('admin-audit')}
-                    className={`px-3 py-1.5 text-xs font-semibold rounded-lg transition-all ${
+                    className={`px-3 py-1 text-xs font-semibold rounded transition-all ${
                       currentTab === 'admin-audit'
-                        ? 'bg-purple-600 text-white shadow-md shadow-purple-600/30'
-                        : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/50'
+                        ? 'bg-purple-600 text-white shadow-sm'
+                        : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/60'
                     }`}
                   >
                     Audit Logs
@@ -142,57 +140,57 @@ export const Navbar: React.FC<NavbarProps> = ({ currentTab, setCurrentTab }) => 
             </nav>
           )}
 
-          {/* Quick Demo Role Switcher & User Profile */}
+          {/* Persona Switcher & Profile Controls */}
           <div className="flex items-center gap-3">
-            {/* Demo Persona Quick Switcher */}
-            <div className="hidden lg:flex items-center gap-1 bg-slate-950/80 p-1 rounded-xl border border-slate-800 text-xs">
-              <span className="text-slate-500 font-mono px-2">Demo:</span>
+            <div className="hidden lg:flex items-center gap-1 bg-slate-900 p-1 rounded-lg border border-slate-800 text-[11px]">
+              <span className="text-slate-500 font-mono px-1.5">Switch Persona:</span>
               <button
                 onClick={() => switchDemoUser('admin@logistics.com')}
-                className={`px-2 py-1 rounded font-semibold transition-all ${
-                  user?.role === 'ADMIN' ? 'bg-purple-900/60 text-purple-200 border border-purple-700' : 'text-slate-400 hover:text-white'
+                className={`px-2 py-0.5 rounded font-semibold transition-all ${
+                  user?.role === 'ADMIN' ? 'bg-purple-900/80 text-purple-200 border border-purple-700' : 'text-slate-400 hover:text-slate-200'
                 }`}
               >
                 Admin
               </button>
               <button
                 onClick={() => switchDemoUser('customer@logistics.com')}
-                className={`px-2 py-1 rounded font-semibold transition-all ${
-                  user?.role === 'CUSTOMER' ? 'bg-blue-900/60 text-blue-200 border border-blue-700' : 'text-slate-400 hover:text-white'
+                className={`px-2 py-0.5 rounded font-semibold transition-all ${
+                  user?.role === 'CUSTOMER' ? 'bg-sky-900/80 text-sky-200 border border-sky-700' : 'text-slate-400 hover:text-slate-200'
                 }`}
               >
                 Customer
               </button>
               <button
                 onClick={() => switchDemoUser('agent1@logistics.com')}
-                className={`px-2 py-1 rounded font-semibold transition-all ${
-                  user?.role === 'DELIVERY_AGENT' ? 'bg-amber-900/60 text-amber-200 border border-amber-700' : 'text-slate-400 hover:text-white'
+                className={`px-2 py-0.5 rounded font-semibold transition-all ${
+                  user?.role === 'DELIVERY_AGENT' ? 'bg-amber-900/80 text-amber-200 border border-amber-700' : 'text-slate-400 hover:text-slate-200'
                 }`}
               >
                 Agent 1
               </button>
             </div>
 
-            {user ? (
-              <div className="flex items-center gap-3">
+            {user && (
+              <div className="flex items-center gap-2.5">
                 <div className="text-right hidden sm:block">
-                  <div className="text-xs font-semibold text-slate-200">{user.fullName}</div>
-                  <span className={`inline-block px-2 py-0.5 text-[10px] font-bold rounded border ${roleColor(user.role)}`}>
+                  <div className="text-xs font-medium text-slate-200">{user.fullName}</div>
+                  <span className={`inline-block px-1.5 py-0.2 text-[10px] font-mono font-semibold rounded border ${roleColor(user.role)}`}>
                     {user.role}
                   </span>
                 </div>
                 <button
                   onClick={logout}
-                  title="Log out"
-                  className="p-2 rounded-lg bg-slate-800 text-slate-400 hover:text-rose-400 hover:bg-rose-950/40 border border-slate-700 transition-colors"
+                  title="Sign out"
+                  className="p-1.5 rounded-lg bg-slate-900 text-slate-400 hover:text-rose-400 hover:bg-rose-950/40 border border-slate-800 transition-colors"
                 >
                   <LogOut className="w-4 h-4" />
                 </button>
               </div>
-            ) : null}
+            )}
           </div>
         </div>
       </div>
     </header>
   );
 };
+

@@ -158,79 +158,79 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ activeTab }) => {
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
       {/* 1. Analytics Dashboard View */}
       {(activeTab === 'admin-dashboard' || !activeTab) && (
-        <div className="space-y-8">
-          <div className="flex items-center justify-between">
+        <div className="space-y-6">
+          <div className="flex items-center justify-between pb-2 border-b border-slate-800/80">
             <div>
-              <h2 className="text-xl font-bold text-slate-100">Operational Analytics Overview</h2>
-              <p className="text-xs text-slate-400">Live operational metrics aggregated directly from backend relational database.</p>
+              <h2 className="text-lg font-bold text-slate-100 tracking-tight">Operational Analytics Overview</h2>
+              <p className="text-xs text-slate-400">Live operational metrics aggregated directly from relational database.</p>
             </div>
             <button
               onClick={fetchAllData}
-              className="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs flex items-center gap-1.5 border border-slate-700"
+              className="px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-slate-300 text-xs flex items-center gap-1.5 border border-slate-800 font-medium"
             >
-              <RefreshCw className="w-3.5 h-3.5" /> Refresh Analytics
+              <RefreshCw className="w-3.5 h-3.5" /> Refresh Metrics
             </button>
           </div>
 
           {analytics && (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-              <div className="bg-slate-900 border border-slate-800 p-5 rounded-2xl shadow-xl">
-                <div className="flex items-center justify-between text-slate-400 text-xs font-semibold mb-2">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+              <div className="bg-slate-900 border border-slate-800 p-4 rounded-xl shadow-sm space-y-1">
+                <div className="flex items-center justify-between text-slate-400 text-xs font-medium">
                   <span>Total Orders</span>
                   <BarChart3 className="w-4 h-4 text-sky-400" />
                 </div>
-                <div className="text-2xl font-extrabold text-slate-100 font-mono">{analytics.totalOrders}</div>
-                <div className="text-[11px] text-slate-400 mt-1">
-                  Active: <span className="text-sky-400 font-bold">{analytics.activeOrders}</span> | Delivered: <span className="text-emerald-400 font-bold">{analytics.deliveredOrders}</span>
+                <div className="text-xl font-bold text-slate-100 font-mono">{analytics.totalOrders}</div>
+                <div className="text-[11px] text-slate-400 font-mono">
+                  Active: <span className="text-sky-400 font-semibold">{analytics.activeOrders}</span> | Delivered: <span className="text-emerald-400 font-semibold">{analytics.deliveredOrders}</span>
                 </div>
               </div>
 
-              <div className="bg-slate-900 border border-slate-800 p-5 rounded-2xl shadow-xl">
-                <div className="flex items-center justify-between text-slate-400 text-xs font-semibold mb-2">
-                  <span>Total Platform Revenue</span>
+              <div className="bg-slate-900 border border-slate-800 p-4 rounded-xl shadow-sm space-y-1">
+                <div className="flex items-center justify-between text-slate-400 text-xs font-medium">
+                  <span>Platform Revenue</span>
                   <IndianRupee className="w-4 h-4 text-emerald-400" />
                 </div>
-                <div className="text-2xl font-extrabold text-emerald-400 font-mono">
+                <div className="text-xl font-bold text-emerald-400 font-mono">
                   <Currency amount={analytics.totalRevenue} />
                 </div>
-                <div className="text-[11px] text-slate-400 mt-1">Financial Snapshots Locked</div>
+                <div className="text-[11px] text-slate-400 font-mono">Financial Snapshots Verified</div>
               </div>
 
-              <div className="bg-slate-900 border border-slate-800 p-5 rounded-2xl shadow-xl">
-                <div className="flex items-center justify-between text-slate-400 text-xs font-semibold mb-2">
-                  <span>Delivery Success Rate</span>
+              <div className="bg-slate-900 border border-slate-800 p-4 rounded-xl shadow-sm space-y-1">
+                <div className="flex items-center justify-between text-slate-400 text-xs font-medium">
+                  <span>Success Rate</span>
                   <CheckCircle className="w-4 h-4 text-emerald-400" />
                 </div>
-                <div className="text-2xl font-extrabold text-slate-100 font-mono">
+                <div className="text-xl font-bold text-slate-100 font-mono">
                   {analytics.deliverySuccessRatePercent}%
                 </div>
-                <div className="text-[11px] text-slate-400 mt-1">
-                  Failed Orders: <span className="text-rose-400 font-bold">{analytics.failedOrders}</span>
+                <div className="text-[11px] text-slate-400 font-mono">
+                  Exceptions: <span className="text-rose-400 font-semibold">{analytics.failedOrders}</span>
                 </div>
               </div>
 
-              <div className="bg-slate-900 border border-slate-800 p-5 rounded-2xl shadow-xl">
-                <div className="flex items-center justify-between text-slate-400 text-xs font-semibold mb-2">
-                  <span>Available Delivery Agents</span>
+              <div className="bg-slate-900 border border-slate-800 p-4 rounded-xl shadow-sm space-y-1">
+                <div className="flex items-center justify-between text-slate-400 text-xs font-medium">
+                  <span>Agent Capacity</span>
                   <Users className="w-4 h-4 text-amber-400" />
                 </div>
-                <div className="text-2xl font-extrabold text-amber-400 font-mono">
+                <div className="text-xl font-bold text-amber-400 font-mono">
                   {analytics.activeAgents} / {agents.length}
                 </div>
-                <div className="text-[11px] text-slate-400 mt-1">Active Roster Online</div>
+                <div className="text-[11px] text-slate-400 font-mono">Active Delivery Roster</div>
               </div>
             </div>
           )}
 
-          {/* Quick Orders Status Breakdown */}
+          {/* Orders Status Breakdown */}
           {analytics?.ordersByStatus && (
-            <div className="bg-slate-900 border border-slate-800 p-6 rounded-2xl shadow-xl">
-              <h3 className="text-sm font-bold text-slate-200 mb-4">Orders Distribution by State Machine Lifecycle</h3>
-              <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 lg:grid-cols-9 gap-3 text-center">
+            <div className="bg-slate-900 border border-slate-800 p-5 rounded-xl space-y-3">
+              <h3 className="text-xs font-bold text-slate-200 uppercase tracking-wider">State Machine Lifecycle Distribution</h3>
+              <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 lg:grid-cols-9 gap-2 text-center">
                 {Object.entries(analytics.ordersByStatus).map(([st, count]) => (
-                  <div key={st} className="bg-slate-950 p-3 rounded-xl border border-slate-800">
+                  <div key={st} className="bg-slate-950 p-2.5 rounded-lg border border-slate-800">
                     <span className="text-[10px] font-mono text-slate-400 block truncate">{st}</span>
-                    <span className="text-lg font-bold font-mono text-slate-100 mt-1 block">{count}</span>
+                    <span className="text-base font-bold font-mono text-slate-100 mt-0.5 block">{count}</span>
                   </div>
                 ))}
               </div>
@@ -238,6 +238,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ activeTab }) => {
           )}
         </div>
       )}
+
 
       {/* 2. Order Management View */}
       {activeTab === 'admin-orders' && (
